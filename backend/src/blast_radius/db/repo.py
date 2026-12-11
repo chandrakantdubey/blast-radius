@@ -9,6 +9,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, TypeVar
 
+import relate
+
 from blast_radius.db.cypher import (
     ADVISORIES_FOR_PACKAGE,
     ADVISORIES_FOR_PACKAGES,
@@ -45,6 +47,7 @@ from blast_radius.db.cypher import (
 from blast_radius.db.dump import canonical_dump
 from blast_radius.db.schema import ensure_schema
 from blast_radius.db.worker import DbWorker
+from blast_radius.errors import ApiError
 from blast_radius.ingest.matcher import match_versions, ranges_from_json, ranges_to_json
 from blast_radius.ingest.models import (
     AdvisoryImportResult,
@@ -395,7 +398,16 @@ class Repository:
             hits.sort(key=lambda h: (-h["score"], h["id"]))
             return hits[:limit]
 
-        return await self.run(job)
+        try:
+            return await self.run(job)
+        except relate.ProgrammingError as exc:
+            raise ApiError(
+                "validation_error",
+                422,
+                "The request is invalid",
+                [{"field": "q", "message": "malformed full-text query"}],
+            ) from exc
+
 
     async def _rows(
         self, statement: str, params: dict[str, Any], *, timeout: float | None = None
