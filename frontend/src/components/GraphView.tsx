@@ -46,8 +46,8 @@ export function GraphView({ model, highlight, selectedNode, onSelectNode }: Prop
       wheelSensitivity: 0.25,
       boxSelectionEnabled: false,
     });
-    if (instance.zoom() > 1.2) {
-      instance.zoom(1.2);
+    if (instance.zoom() > 1.6) {
+      instance.zoom(1.6);
       instance.center();
     }
     instance.on("tap", "node", (evt) => onSelect.current(evt.target.id()));

@@ -1,33 +1,34 @@
-# Demo script (2 minutes)
+# Demo video script (1:52)
 
-Everything shown is the running app on the committed store. All ids and names below exist in
-`data/demo.rl` (checked by `backend/tests/integration/test_docs.py`).
+The video is generated from this repository, so it shows the real app and can be rebuilt:
+narration from `docs/video/scenes.json`, infographics from `docs/video/slides.html`, and the live
+demo recorded with Playwright against the deployed read-only copy at
+<https://13.232.35.33.sslip.io>. See [video/README.md](video/README.md) for the pipeline.
 
-## Before recording
+All ids, names and numbers below come from `data/demo.rl` (checked by
+`backend/tests/integration/test_docs.py`): advisory GHSA-23c5-xmqv-rm74 (minimatch) reaches
+couchdb-fauxton, nodegoat and pdfjs; fix step 21 pins brace-expansion 1.1.11 → 1.1.21.
 
-```bash
-cd backend && uv run python -m blast_radius serve --store ../data/demo.rl --read-only
-```
-
-Browser at <http://127.0.0.1:8000>, window about 1440×900, zoom 100%. Second terminal open in the
-repository root. Stop the server before the final shot if you run `relate` queries that open the
-store; `relate info` works while it runs.
-
-## Script
-
-| Time | On screen | Say |
+| Time | On screen | Narration (also the burned-in captions) |
 |---|---|---|
-| 0:00–0:15 | The app as loaded: six services (npm, PyPI, Cargo) on the left with exposure counts. Click **Shared exposure**: advisories ordered by how many services they reach. | "A new advisory lands. You own six services in three languages. Which ones are exposed, how does the package get in, and what do you fix first? Blast Radius answers that from one Relate graph file: real lockfiles, 934 real OSV advisories, loaded already. Here are the advisories that hit three services at once." |
-| 0:15–0:50 | Type `glob`, Enter, pick **GHSA-c6wh-w8c3-cv3g**. The graph shows `couchdb-fauxton`, `nodegoat` and `pdfjs` reaching `glob@7.1.7` / `glob@7.1.3` / `glob@7.2.0`. | "This glob advisory reaches three services, none of which list glob directly. Each line is a dependency path Relate found with a shortest-path query that only follows that service's own lockfile edges." |
-| 0:50–1:25 | Open **Paths**, click the first `couchdb-fauxton` path (`couchdb-fauxton → grunt@1.5.3 → glob@7.1.7`); the rest fades. Click the `glob@7.1.7` node, then the service node: **Inspect** shows properties and the lockfile sha256 and import time. | "Click a path and it lights up: grunt pulls in glob. Every node carries provenance, here the exact lockfile hash, so the answer can be checked." |
-| 1:25–1:50 | Click **defectdojo** on the left: the exposure table, most severe first. Open **Fix plan**, click **Shared exposure** again (so the plan covers all services) and scroll to step **21, brace-expansion 1.1.11 → 1.1.21**; click it. The graph shows the paths in `couchdb-fauxton`, `nodegoat` and `pdfjs` that this pin removes. Point at the disclaimer. | "The fix plan is greedy across all services. One pin of brace-expansion clears eight advisories in three services, and the graph shows exactly which paths it removes. It says plainly that it doesn't check version compatibility." |
-| 1:50–2:00 | Terminal: `relate info -d data/demo.rl` (nodes, relationships, constraints). | "It's all one Relate file in the repo. Clone, run four commands, and you get this graph. No LLM, no API keys." |
+| 0:00.0–0:13.3 | Title infographic: the three questions | A vulnerability lands in a package you depend on. Three questions matter. Which of your services install it? How does it get in? And what should you upgrade first? Blast Radius answers all three from one Relate graph. |
+| 0:13.3–0:32.6 | Infographic: graph model and real store counts | We load real lockfiles from six open-source services, in npm, PyPI and Cargo, plus 934 real OSV advisories, into a single Relate file. Services point to the versions they install, versions to their dependencies, and advisories to the versions they affect. |
+| 0:32.6–0:38.2 | Live app: overview with store counts and data-driven starting points | The app opens on that store. These starting points are computed from the graph itself. |
+| 0:38.2–0:54.1 | Open the most shared advisory (minimatch, 3 services); callout explains the Cypher; select the couchdb-fauxton path | Take this minimatch advisory. It reaches three services, and none of them lists minimatch directly. Each line is a shortest path that Relate finds over that service's own lockfile edges. Select one, and it lights up: grunt pulls in minimatch. |
+| 0:54.1–1:01.2 | Inspect tab: pick couchdb-fauxton from the node list; provenance (sha256, import time) | Every node carries provenance, like the exact lockfile hash and import time, so each answer can be checked. |
+| 1:01.2–1:09.7 | Shared exposure ranking; filter to CRITICAL and npm | Shared exposure ranks advisories by how many services they reach. Filters narrow it to critical npm issues, instantly. |
+| 1:09.7–1:22.4 | Upgrade with the widest reach: fix step 21, brace-expansion 1.1.11 → 1.1.21, paths in 3 services; point at the disclaimer | The fix plan works across every service. One pin of brace-expansion clears eight advisories in three services, and the graph shows exactly which paths it removes. It also says plainly what it does not check. |
+| 1:22.4–1:42.5 | Infographic: Relate capabilities, the real Q-R1 Cypher, benchmark numbers | Relate makes this practical. It is an embedded Cypher graph inside the Python process, with constraints for idempotent imports, shortest paths, cycle-safe traversals, and full-text search, all in one file you can open with the relate CLI. A typical exposure query takes about twelve milliseconds on a laptop. |
+| 1:42.5–1:52.3 | Closing card: repository and live demo URLs | No LLM, and no API keys. Clone the repository and run four commands, or open the live demo. This is Blast Radius. |
+
+Voice: Amazon Polly generative voice "Matthew" (synthetic). Captions: burned in, and
+`captions.srt` for upload. No music or third-party footage.
 
 ## Re-record checklist
 
-- [ ] Server started with `--read-only` on `data/demo.rl`; `git status` shows the file unchanged.
-- [ ] Search for `glob` returns `GHSA-c6wh-w8c3-cv3g` and it shows three services.
-- [ ] Fix plan step 21 is brace-expansion 1.1.11 → 1.1.21 and lists three services.
-- [ ] No terminal shows tokens, home directory secrets or unrelated tabs.
-- [ ] Video is at most 2:00, public or unlisted, and plays without a login.
+- [ ] The live demo answers `/api/health` and shows 6 services.
+- [ ] `python docs/video/make_audio.py` (only re-synthesizes missing clips), then
+      `NODE_PATH=frontend/node_modules node docs/video/record.cjs`, then `python docs/video/build_video.py`.
+- [ ] Watch the result: no scene overruns its narration (record.cjs warns), captions stay readable.
+- [ ] Video is at most 2:00, uploaded public or unlisted, plays without a login.
 - [ ] Link added to the README "Demo video" section and to Devpost.

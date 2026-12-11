@@ -226,7 +226,11 @@ pull request. Integration tests use the real Relate engine; nothing mocks the da
 
 ## Demo video
 
-Demo video (2 minutes): _link to be added before submission_. Script: [docs/demo-script.md](docs/demo-script.md).
+Demo video (1:52, captions burned in): <https://github.com/chandrakantdubey/blast-radius/releases/download/v1.3.0/blast-radius-demo.mp4>
+(captions file: [captions.srt](https://github.com/chandrakantdubey/blast-radius/releases/download/v1.3.0/captions.srt)).
+Script and scene list: [docs/demo-script.md](docs/demo-script.md). The video is generated from this
+repository ([docs/video/](docs/video/README.md)): Playwright records the live demo, Amazon Polly
+reads the narration, ffmpeg assembles it.
 
 ## Claims and verification
 
