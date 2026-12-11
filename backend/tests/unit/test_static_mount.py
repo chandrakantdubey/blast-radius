@@ -20,6 +20,7 @@ def test_index_and_spa_fallback_served_when_dist_exists(tmp_path: Path) -> None:
     with _app(tmp_path, dist) as client:
         assert '<div id="root"' in client.get("/").text
         assert '<div id="root"' in client.get("/some/deep/link").text
+        assert client.head("/").status_code == 200
         assert client.get("/assets/app.js").text == "console.log(1)"
         assert client.get("/api/health").json()["status"] == "ok"
         missing = client.get("/api/does-not-exist")

@@ -1,0 +1,17 @@
+# Replace {$BR_HOST} with the public host name, for example 13.232.35.33.sslip.io.
+# Caddy obtains and renews a Let's Encrypt certificate (TLS-ALPN challenge on port 443).
+{$BR_HOST} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+	request_body {
+		max_size 6MB
+	}
+	reverse_proxy 127.0.0.1:8000
+}

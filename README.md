@@ -11,6 +11,10 @@ from Cypher on an embedded [Relate](https://relatedb.ai) graph. It needs no LLM 
 
 ![Shared exposure: advisories ordered by how many services they reach](docs/images/shared-exposure.png)
 
+**Live demo (read-only):** <https://13.232.35.33.sslip.io>. It serves the committed `data/demo.rl`
+from an EC2 t3.micro in ap-south-1; imports are disabled there. Everything also runs locally with
+the four commands under [Setup and run](#setup-and-run).
+
 ## Use case
 
 A team with several services gets a new advisory such as "glob 7.x: ignore pattern bypass". The
@@ -105,6 +109,23 @@ uv run python -m blast_radius reseed --store ../data/demo.rl   # offline, under 
 
 `reseed` imports the OSV snapshot and the seed lockfiles with a fixed timestamp. Two rebuilds give
 the same canonical dump (tested). `reset --store <file>` creates an empty, initialized store.
+
+### Deployment
+
+The live demo runs on one Ubuntu EC2 instance: `deploy/ec2/setup.sh` installs uv and Caddy, clones
+a tagged release, installs the locked backend dependencies, copies the UI built elsewhere, and
+starts a hardened systemd unit (`deploy/ec2/blast-radius.service`) that serves the store
+read-only on `127.0.0.1:8000`. Caddy (`deploy/ec2/Caddyfile`) terminates HTTPS with a Let's
+Encrypt certificate for the `sslip.io` host name and adds HSTS, CSP and frame headers. The store
+is never written, so no volume or backup is needed. Redeploy with:
+
+```bash
+(cd frontend && npm run build)
+scp -r frontend/dist ubuntu@<host>:/tmp/blast-radius-dist && scp deploy/ec2/setup.sh ubuntu@<host>:/tmp/
+ssh ubuntu@<host> 'BR_HOST=<ip>.sslip.io BR_REF=main bash /tmp/setup.sh'
+```
+
+Then check it: `PW_BASE_URL=https://<ip>.sslip.io npx playwright test` in `frontend/`.
 
 ### Configuration
 
