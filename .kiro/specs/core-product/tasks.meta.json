@@ -1,0 +1,521 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create the git repository and the public GitHub repository": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971394931
+      },
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971432066
+      }
+    ],
+    "1.2 Write the steering files under `.kiro/steering`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971396946
+      }
+    ],
+    "1.3 Scaffold the backend project": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971397802
+      }
+    ],
+    "1.4 Add the CI workflow skeleton, LICENSE, notices stub, and README skeleton": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971398368
+      }
+    ],
+    "1.5 Push `chore/bootstrap` and open the PR": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971398813
+      }
+    ],
+    "2.1 Implement `db/worker.py` and `errors.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971399497
+      }
+    ],
+    "2.2 Implement `db/schema.py`, `db/cypher.py` (DDL part), and `db/dump.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971399774
+      }
+    ],
+    "2.3 Implement the `Repository` skeleton in `db/repo.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971400192
+      }
+    ],
+    "2.5 Write integration tests for schema, durability, locking, and read-only mode (real Relate, no mocks)": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971400383
+      }
+    ],
+    "2.6 Push `feat/db-worker` and open the PR": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971400571
+      }
+    ],
+    "3.1 Implement `ingest/models.py` and `ingest/npm_lock.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971400749
+      }
+    ],
+    "3.2 Implement `ingest/pip_requirements.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971400932
+      }
+    ],
+    "3.5 Implement `import_lockfile` in `db/repo.py`, `db/cypher.py`, and `ingest/pipeline.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971401111
+      }
+    ],
+    "3.7 Write parser fixture tests and import integration tests": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971401277
+      }
+    ],
+    "3.8 Push `feat/ingest-lockfiles` and open the PR": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971401461
+      }
+    ],
+    "4.1 Select Seed_Projects and commit their lockfiles with provenance": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971401737
+      }
+    ],
+    "4.2 Implement Q-R1 (`exposure_for_advisory`) in `db/repo.py` and `db/cypher.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971402351
+      }
+    ],
+    "4.3 Write the gate script and record the result": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971402582
+      }
+    ],
+    "4.4 Push `feat/benchmark-gate` and open the PR": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971403291
+      }
+    ],
+    "5. Checkpoint - hour-3 gate decision": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971403906
+      }
+    ],
+    "6.1 Implement `versions/semver.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971404226
+      }
+    ],
+    "6.2 Implement `versions/pep440.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971404477
+      }
+    ],
+    "6.3 Implement `versions/ranges.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971404859
+      }
+    ],
+    "6.6 Write the evaluator case table": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971405025
+      }
+    ],
+    "6.7 Push `feat/version-evaluator` and open the PR": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971405244
+      }
+    ],
+    "7.1 Write the snapshot fetch script and commit the OSV snapshot": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971405602
+      }
+    ],
+    "7.2 Implement `ingest/osv.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971406026
+      }
+    ],
+    "7.3 Implement `ingest/matcher.py`, `import_advisory`, and lockfile-side matching": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971406433
+      }
+    ],
+    "7.4 Add the `import-advisories` CLI command in `__main__.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971406609
+      }
+    ],
+    "7.10 Check seed coverage and write OSV notices": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971406773
+      }
+    ],
+    "7.11 Push `feat/osv-import` and open the PR": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971407088
+      }
+    ],
+    "8.1 Implement the application foundation": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971407296
+      }
+    ],
+    "8.2 Implement the read queries in `db/repo.py` and `db/cypher.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971407494
+      }
+    ],
+    "8.3 Implement `services/exposure.py` and the advisory and package routes": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971407895
+      }
+    ],
+    "8.4 Implement the service routes and ordering": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971408126
+      }
+    ],
+    "8.5 Implement `services/search.py`, `repo.search`, and `GET /api/search`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971408423
+      }
+    ],
+    "8.6 Write integration tests for each query of Requirements 7, 8, and 11 (real Relate, no mocks)": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971408641
+      }
+    ],
+    "8.11 Push `feat/exposure-api` and open the PR": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971408812
+      }
+    ],
+    "9.1 Implement `fixplan.py` (pure)": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971408982
+      }
+    ],
+    "9.2 Implement `routes_fixplan.py` and the repository wiring": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971409161
+      }
+    ],
+    "9.9 Write unit and integration tests for the planner and endpoint": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971409324
+      }
+    ],
+    "9.10 Push `feat/fix-planner` and open the PR": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971409481
+      }
+    ],
+    "10.1 Implement the `reset` and `reseed` CLI commands": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971409676
+      }
+    ],
+    "10.2 Build and commit `data/demo.rl`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971409841
+      }
+    ],
+    "10.3 Write the Demo_Store integration tests": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971410006
+      }
+    ],
+    "10.4 Write `docs/judge-queries.md`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971410314
+      }
+    ],
+    "10.5 Push `feat/demo-store` and open the PR": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971410730
+      }
+    ],
+    "11. Checkpoint - P0 backend complete": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971410895
+      }
+    ],
+    "12.1 Scaffold the frontend and add the CI frontend job": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971411233
+      }
+    ],
+    "12.2 Implement the pure logic modules": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971411391
+      }
+    ],
+    "12.3 Write Vitest unit tests for the pure modules": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971411546
+      }
+    ],
+    "12.5 Implement the shell components": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971411696
+      }
+    ],
+    "12.6 Implement `GraphView`, `graph/style.ts`, and `Legend`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971411871
+      }
+    ],
+    "12.7 Implement `PathList` and `InspectPanel`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971412062
+      }
+    ],
+    "12.8 Implement `FixPlanPanel` and the service exposure table": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971412274
+      }
+    ],
+    "12.9 Wire `App.tsx`, serve the bundle from FastAPI, and check the no-fake-metrics rule": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971412667
+      }
+    ],
+    "12.10 Push `feat/frontend-core` and open the PR": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971412978
+      }
+    ],
+    "13.1 Implement the upload route, CORS, and loopback default": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971413264
+      }
+    ],
+    "13.2 Implement `logging_setup.py` and response hygiene": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971413451
+      }
+    ],
+    "13.6 Add the injection lint test, secret scan, and complete CI": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971414085
+      }
+    ],
+    "13.7 Write API unit tests for boundary values and error shape": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971414347
+      }
+    ],
+    "13.8 Push `feat/security-ci` and open the PR": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971414742
+      }
+    ],
+    "14.1 Generate `docs/data-model.md`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971415413
+      }
+    ],
+    "14.2 Write `docs/architecture.md`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971415631
+      }
+    ],
+    "14.3 Complete `README.md`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971415995
+      }
+    ],
+    "14.4 Write `docs/ai-disclosure.md` and finalize `THIRD_PARTY_NOTICES`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971416347
+      }
+    ],
+    "14.5 Write documentation smoke tests": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971416766
+      }
+    ],
+    "14.6 Push `docs/readme-and-docs` and open the PR": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971417092
+      }
+    ],
+    "15.1 Write `docs/demo-script.md`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971417496
+      }
+    ],
+    "15.2 Write `docs/submission.md` and `scripts/check_submission.py`": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971418025
+      }
+    ],
+    "15.3 Write the clean-checkout verification script": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971418718
+      }
+    ],
+    "15.4 Push `chore/submission`, merge, and tag the release": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971418894
+      }
+    ],
+    "16. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "2ab50f64-b93f-4769-a4d9-0c26e18383df",
+        "chatSessionId": "sess_d39be0f8-42b2-459c-83bd-1fb26833bdd1",
+        "timestamp": 1796971419073
+      }
+    ]
+  }
+}
