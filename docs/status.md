@@ -1,6 +1,6 @@
 # Project status
 
-Last updated 2026-12-12 (IST, early morning), release `v1.2.0`.
+Last updated 2026-12-12 (IST, early morning), release `v1.3.0`. Live demo: <https://13.232.35.33.sslip.io>.
 
 ## Done and verified
 
@@ -27,8 +27,8 @@ CI runs backend, frontend, e2e and secret scan on every push and pull request.
 
 ## Remaining (needs the author)
 
-- Record the 2-minute demo video from [demo-script.md](demo-script.md), upload it publicly or
-  unlisted, and add the link to the README "Demo video" section.
+- Optional: upload the demo video (release asset of v1.3.0) to YouTube for in-browser playback and
+  use that link on Devpost.
 - Submit on Devpost before 2026-12-12 07:30 IST using [submission.md](submission.md).
 
 ## Not done

@@ -1,0 +1,60 @@
+{
+  "voice": {"engine": "generative", "voice_id": "Matthew", "region": "us-east-1"},
+  "base_url": "https://13.232.35.33.sslip.io",
+  "scenes": [
+    {
+      "id": "s01-title",
+      "kind": "slide",
+      "slide": "title",
+      "narration": "A vulnerability lands in a package you depend on. Three questions matter. Which of your services install it? How does it get in? And what should you upgrade first? Blast Radius answers all three from one Relate graph."
+    },
+    {
+      "id": "s02-model",
+      "kind": "slide",
+      "slide": "model",
+      "narration": "We load real lockfiles from six open-source services, in npm, PyPI and Cargo, plus 934 real OSV advisories, into a single Relate file. Services point to the versions they install, versions to their dependencies, and advisories to the versions they affect."
+    },
+    {
+      "id": "s03-landing",
+      "kind": "demo",
+      "action": "landing",
+      "narration": "The app opens on that store. These starting points are computed from the graph itself."
+    },
+    {
+      "id": "s04-trace",
+      "kind": "demo",
+      "action": "trace",
+      "narration": "Take this minimatch advisory. It reaches three services, and none of them lists minimatch directly. Each line is a shortest path that Relate finds over that service's own lockfile edges. Select one, and it lights up: grunt pulls in minimatch."
+    },
+    {
+      "id": "s05-inspect",
+      "kind": "demo",
+      "action": "inspect",
+      "narration": "Every node carries provenance, like the exact lockfile hash and import time, so each answer can be checked."
+    },
+    {
+      "id": "s06-shared",
+      "kind": "demo",
+      "action": "shared",
+      "narration": "Shared exposure ranks advisories by how many services they reach. Filters narrow it to critical npm issues, instantly."
+    },
+    {
+      "id": "s07-fix",
+      "kind": "demo",
+      "action": "fix",
+      "narration": "The fix plan works across every service. One pin of brace-expansion clears eight advisories in three services, and the graph shows exactly which paths it removes. It also says plainly what it does not check."
+    },
+    {
+      "id": "s08-relate",
+      "kind": "slide",
+      "slide": "relate",
+      "narration": "Relate makes this practical. It is an embedded Cypher graph inside the Python process, with constraints for idempotent imports, shortest paths, cycle-safe traversals, and full-text search, all in one file you can open with the relate CLI. A typical exposure query takes about twelve milliseconds on a laptop."
+    },
+    {
+      "id": "s09-close",
+      "kind": "slide",
+      "slide": "close",
+      "narration": "No LLM, and no API keys. Clone the repository and run four commands, or open the live demo. This is Blast Radius."
+    }
+  ]
+}

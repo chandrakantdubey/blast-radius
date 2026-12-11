@@ -8,6 +8,7 @@ that description.
 | Tool | Used for |
 |---|---|
 | Kiro IDE agent (Kiro's "Auto" model selection, which routes to Anthropic Claude models) | Research of the rules and Relate docs, the Relate validation experiments, the spec (`.kiro/specs/core-product/`), steering files, most of the backend and frontend code, tests, CI, and these documents. Work was done task by task with one GitHub issue and pull request per task group. |
+| Amazon Polly (generative voice "Matthew") | The synthetic narration voice in the demo video. The script was written for this project; see `docs/video/scenes.json`. |
 | ChatGPT (OpenAI) | Drafting the initial project brief that was given to Kiro. It wrote no code in this repository. |
 
 The application itself uses **no** AI model at runtime. There is no LLM call, no embedding, and no

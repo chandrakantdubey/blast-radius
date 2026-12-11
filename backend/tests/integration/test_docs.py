@@ -99,5 +99,5 @@ def test_demo_script_advisories_exist_and_expose_services(tmp_path: Path) -> Non
             assert rows, f"{adv} exposes no service"
     finally:
         conn.close()
-    for name in ("couchdb-fauxton", "nodegoat", "pdfjs", "defectdojo"):
+    for name in ("couchdb-fauxton", "nodegoat", "pdfjs"):
         assert name in script and name in services

@@ -31,3 +31,5 @@ coverage/
 # Playwright
 test-results/
 playwright-report/
+# Video build output
+build/
