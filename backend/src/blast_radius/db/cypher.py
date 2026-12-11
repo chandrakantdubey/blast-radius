@@ -47,3 +47,11 @@ DUMP_QUERIES: tuple[tuple[str, str], ...] = (
         "ORDER BY t, f, g, via",
     ),
 )
+
+# --- Store counts and maintenance (Q-R6) ---
+COUNT_NODES = (
+    "MATCH (n) WHERE n:Service OR n:Package OR n:PackageVersion OR n:Advisory "
+    "RETURN labels(n)[0] AS label, count(*) AS c ORDER BY label"
+)
+COUNT_RELATIONSHIPS = "MATCH ()-[r]->() RETURN type(r) AS t, count(*) AS c ORDER BY t"
+RESET_STORE = "MATCH (n) DETACH DELETE n"
