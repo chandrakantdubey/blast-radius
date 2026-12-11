@@ -48,6 +48,7 @@ test("judge workflow on the demo store", async ({ page }) => {
 });
 
 test("import a requirements.txt through the UI", async ({ page }) => {
+  test.skip(Boolean(process.env.PW_BASE_URL), "the deployed demo is read-only");
   await page.goto("/");
   await page.getByText("Import a lockfile").click();
   await page.getByLabel("Service name").fill("e2e-import");

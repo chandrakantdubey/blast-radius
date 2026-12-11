@@ -19,7 +19,7 @@ no LLM, no API keys.
 **Repository:** <https://github.com/chandrakantdubey/blast-radius> (public, topics `relate`,
 `relate-neo4j-hackathon`)
 
-**Demo:** video link (to be added), plus local run in four commands (README).
+**Demo:** live read-only demo at <https://13.232.35.33.sslip.io>, video link (to be added), and a local run in four commands (README).
 
 ### Inspiration
 

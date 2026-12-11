@@ -74,7 +74,7 @@ def mount_frontend(app: FastAPI, dist: Path) -> None:
     if assets.is_dir():
         app.mount("/assets", StaticFiles(directory=assets), name="assets")
 
-    @app.get("/{full_path:path}", include_in_schema=False)
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     async def spa(full_path: str) -> FileResponse:
         if full_path.startswith("api/") or full_path == "api":
             raise HTTPException(status_code=404)
