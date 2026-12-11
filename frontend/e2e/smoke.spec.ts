@@ -32,11 +32,11 @@ test("judge workflow on the demo store", async ({ page }) => {
   await page.locator(".step").first().click();
   await expect(page.getByRole("heading", { name: /Step 1:/ })).toBeVisible();
 
-  await page.getByRole("button", { name: /Shared exposure/ }).click();
+  await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: /Shared exposure/ }).click();
   await expect(page.getByRole("heading", { name: "Shared exposure" })).toBeVisible();
   await expect(page.locator("table tbody tr").first()).toContainText("3");
 
-  await page.getByRole("button", { name: /Compare services/ }).click();
+  await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: /Compare services/ }).click();
   await page.getByLabel("First service").selectOption("pdfjs");
   await page.getByLabel("Second service").selectOption("couchdb-fauxton");
   await expect(page.getByText(/Jaccard similarity/)).toBeVisible();
@@ -90,7 +90,7 @@ for (const width of [360, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     await page.getByRole("list", { name: "Services" }).getByRole("button").first().waitFor();
-    await page.getByRole("button", { name: /Shared exposure/ }).click();
+    await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: /Shared exposure/ }).click();
     await page.locator("table tbody tr").first().waitFor();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
