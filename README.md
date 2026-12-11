@@ -11,7 +11,7 @@ from Cypher on an embedded [Relate](https://relatedb.ai) graph. It needs no LLM 
 
 ![Shared exposure: advisories ordered by how many services they reach](docs/images/shared-exposure.png)
 
-**Live demo (read-only):** <https://13.232.35.33.sslip.io>. It serves the committed `data/demo.rl`
+**Live demo (read-only):** <https://13.232.35.33.sslip.io>. **Video:** <https://www.youtube.com/watch?v=1A-RNhI3bAE>. **Devpost:** <https://devpost.com/software/blast-radius-on-relate>. It serves the committed `data/demo.rl`
 from an EC2 t3.micro in ap-south-1; imports are disabled there. Everything also runs locally with
 the four commands under [Setup and run](#setup-and-run).
 
@@ -226,7 +226,8 @@ pull request. Integration tests use the real Relate engine; nothing mocks the da
 
 ## Demo video
 
-Demo video (1:52, captions burned in): <https://github.com/chandrakantdubey/blast-radius/releases/download/v1.3.0/blast-radius-demo.mp4>
+Demo video (1:52, captions burned in): <https://www.youtube.com/watch?v=1A-RNhI3bAE>
+(MP4 download: <https://github.com/chandrakantdubey/blast-radius/releases/download/v1.3.0/blast-radius-demo.mp4>)
 (captions file: [captions.srt](https://github.com/chandrakantdubey/blast-radius/releases/download/v1.3.0/captions.srt)).
 Script and scene list: [docs/demo-script.md](docs/demo-script.md). The video is generated from this
 repository ([docs/video/](docs/video/README.md)): Playwright records the live demo, Amazon Polly
