@@ -28,7 +28,15 @@ recorded in each package's metadata.
 
 Datasets
 --------
-TODO (task 7): OSV / GitHub Advisory Database, CC-BY 4.0, attribution text.
+OSV snapshot under data/osv/, retrieved from https://api.osv.dev (OSV.dev, Google
+Open Source Security). Per-file source URL, retrieval date and sha256 are in
+data/osv/manifest.json. Records are unmodified apart from JSON formatting.
+- GitHub Advisory Database (GHSA-*) - https://github.com/github/advisory-database - CC-BY 4.0
+  Attribution: advisory data (c) GitHub, Inc. and contributors, used under CC-BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/).
+- PyPI Advisory Database (PYSEC-*) - https://github.com/pypa/advisory-database - CC-BY 4.0
+- OSV malicious-package records (MAL-*) - OpenSSF malicious-packages - Apache-2.0
+Other sources keep their own licenses; see https://google.github.io/osv.dev/data/#license
 
 Seed project lockfiles
 ----------------------
