@@ -91,3 +91,16 @@ UPSERT_EDGES = (  # Q-I5
 DELETE_ORPHAN_PVS = (  # Q-I6
     "MATCH (v:PackageVersion) WHERE NOT (v)<-[:USES_VERSION|DEPENDS_ON]-() DETACH DELETE v"
 )
+
+# --- Read queries ---
+EXPOSURE_FOR_ADVISORY = (  # Q-R1: shortest path per (service, affected version); F6, F7
+    "MATCH (a:Advisory {id:$id})-[:AFFECTS]->(v:PackageVersion) "
+    "MATCH (s:Service) "
+    "MATCH p = shortestPath((s)-[:USES_VERSION|DEPENDS_ON*1..13]->(v)) "
+    "WHERE all(r IN relationships(p) WHERE r.via = s.name) AND length(p) <= $maxlen "
+    "RETURN s.name AS service, v.key AS vkey, v.ecosystem AS eco, v.name AS name, "
+    "v.version AS version, length(p) AS len, "
+    "[n IN nodes(p) | {label: labels(n)[0], name: n.name, version: n.version, "
+    "ecosystem: n.ecosystem}] AS path "
+    "ORDER BY service, len, name, version"
+)
