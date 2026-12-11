@@ -27,6 +27,9 @@ export function ImportForm({ readOnly, onImported }: { readOnly: boolean; onImpo
       return api.importLockfile(name, format, file.name, await file.arrayBuffer());
     },
     onSuccess: async (result) => {
+      // A fetch started before the import may still be queued on the server's DB thread.
+      // Cancel it so invalidation starts fresh requests instead of reusing the stale one.
+      await qc.cancelQueries();
       await qc.invalidateQueries();
       onImported(result.service);
     },
