@@ -92,6 +92,14 @@ DELETE_ORPHAN_PVS = (  # Q-I6
     "MATCH (v:PackageVersion) WHERE NOT (v)<-[:USES_VERSION|DEPENDS_ON]-() DETACH DELETE v"
 )
 
+# --- Benchmark gate helper (test advisory, not part of the product import path) ---
+UPSERT_GATE_ADVISORY = (
+    "MERGE (a:Advisory {id:$id}) SET a.summary=$summary, a.severity='UNKNOWN' "
+    "WITH a UNWIND $keys AS k "
+    "MATCH (v:PackageVersion {key:k}) "
+    "MERGE (a)-[:AFFECTS]->(v)"
+)
+
 # --- Read queries ---
 EXPOSURE_FOR_ADVISORY = (  # Q-R1: shortest path per (service, affected version); F6, F7
     "MATCH (a:Advisory {id:$id})-[:AFFECTS]->(v:PackageVersion) "

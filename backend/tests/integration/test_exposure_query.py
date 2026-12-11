@@ -70,3 +70,13 @@ def test_maxlen_excludes_longer_paths_and_unknown_advisory_is_empty(tmp_path):
     short, missing = run_scenario(tmp_path, go)
     assert [r["service"] for r in short] == ["api"]
     assert missing == []
+
+
+def test_attach_gate_advisory_creates_affects_edges(tmp_path):
+    async def go(repo):
+        await repo.attach_gate_advisory("GATE-1", "gate", ["npm:b@1"])
+        await repo.attach_gate_advisory("GATE-1", "gate", ["npm:b@1"])  # idempotent
+        return await repo.exposure_for_advisory("GATE-1")
+
+    rows = run_scenario(tmp_path, go)
+    assert [(r["service"], r["vkey"], r["len"]) for r in rows] == [("web", "npm:b@1", 2)]
