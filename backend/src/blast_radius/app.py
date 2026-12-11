@@ -3,9 +3,12 @@ import importlib
 import pkgutil
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from blast_radius import api
 from blast_radius.config import Settings
@@ -56,4 +59,21 @@ def create_app(settings: Settings | None = None, *, worker: DbWorker | None = No
     install_error_handlers(app)
     for router in discover_routers():
         app.include_router(router, prefix="/api")
+    mount_frontend(app, Path(settings.static_dir))
     return app
+
+
+def mount_frontend(app: FastAPI, dist: Path) -> None:
+    """Serve the built UI when ``frontend/dist`` exists; unknown non-API paths get index.html."""
+    index = dist / "index.html"
+    if not index.is_file():
+        return
+    assets = dist / "assets"
+    if assets.is_dir():
+        app.mount("/assets", StaticFiles(directory=assets), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa(full_path: str) -> FileResponse:
+        if full_path.startswith("api/") or full_path == "api":
+            raise HTTPException(status_code=404)
+        return FileResponse(index)

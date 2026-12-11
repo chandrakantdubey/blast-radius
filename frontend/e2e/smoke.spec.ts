@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+
+// End-to-end workflow on the committed Demo_Store: search -> advisory -> graph -> path -> service -> fix plan.
+test("judge workflow on the demo store", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: /couchdb-fauxton/ })).toBeVisible();
+  await expect(page.getByText(/nodes · .* relationships/)).toBeVisible();
+
+  await page.fill("#search-input", "glob");
+  await page.press("#search-input", "Enter");
+  await page.getByRole("button", { name: /GHSA-c6wh-w8c3-cv3g/ }).first().click();
+
+  const graph = page.getByTestId("graph");
+  await expect(graph).toBeVisible();
+  expect(Number(await graph.getAttribute("data-nodes"))).toBeGreaterThan(3);
+  await expect(page.getByText(/Reaches 3 service/)).toBeVisible();
+
+  await page.getByRole("tab", { name: /Paths/ }).click();
+  const firstPath = page.locator(".path").first();
+  await firstPath.click();
+  await expect(firstPath).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("button", { name: /^defectdojo/ }).click();
+  await expect(page.locator("table tbody tr").first()).toBeVisible();
+
+  await page.getByRole("tab", { name: "Fix plan" }).click();
+  await expect(page.getByText(/greedy plan/)).toBeVisible();
+  await page.locator(".step").first().click();
+  await expect(page.getByRole("heading", { name: /Step 1:/ })).toBeVisible();
+
+  expect(errors).toEqual([]);
+});

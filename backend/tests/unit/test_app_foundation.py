@@ -16,7 +16,7 @@ BACKEND = Path(__file__).resolve().parents[2]
 
 def _app(tmp_path: Path, **kw):
     store = tmp_path / "t.rl"
-    return create_app(Settings(store_path=str(store), **kw))
+    return create_app(Settings(store_path=str(store), static_dir=str(store) + ".no-ui", **kw))
 
 
 def test_health_and_stats(tmp_path: Path) -> None:
