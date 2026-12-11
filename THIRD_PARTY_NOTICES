@@ -32,4 +32,10 @@ TODO (task 7): OSV / GitHub Advisory Database, CC-BY 4.0, attribution text.
 
 Seed project lockfiles
 ----------------------
-TODO (task 4): each seed project, source URL, and license.
+Unmodified lockfiles under data/seeds/<project>/. Commit sha and sha256 are in
+data/seeds/manifest.json and data/seeds/README.md.
+- OWASP NodeGoat - https://github.com/OWASP/NodeGoat - Apache-2.0 - c5cb68a7084e4ae7dcc60e6a98768720a81841e8
+- Mozilla pdf.js v2.16.105 - https://github.com/mozilla/pdf.js - Apache-2.0 - 172ccdbe5b4b0e3f77e37749b4e87bb00a087daf
+- Apache CouchDB Fauxton v1.2.9 - https://github.com/apache/couchdb-fauxton - Apache-2.0 - 5c3a2ce541c15f99ceeb426444356e5a78149f6a
+- PyPI Warehouse (2021-06-01) - https://github.com/pypi/warehouse - Apache-2.0 - 75061540e6ab5aae3f8758b569e926b6355abea8
+- DefectDojo 2.0.0 - https://github.com/DefectDojo/django-DefectDojo - BSD-3-Clause - 6e0254c6c524ee65ca05a12191bfc1c5ec73453c

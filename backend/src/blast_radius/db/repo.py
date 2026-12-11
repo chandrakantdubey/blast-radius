@@ -16,10 +16,12 @@ from blast_radius.db.cypher import (
     DELETE_ORPHAN_PVS,
     DELETE_USES_VERSION,
     EXISTING_PV_KEYS,
+    EXPOSURE_FOR_ADVISORY,
     RESET_STORE,
     SERVICE_PROVENANCE,
     UPSERT_DIRECT,
     UPSERT_EDGES,
+    UPSERT_GATE_ADVISORY,
     UPSERT_PACKAGE_VERSIONS,
     UPSERT_SERVICE,
 )
@@ -175,6 +177,38 @@ class Repository:
             )
 
         return await self.run(job, write=True)
+
+    async def attach_gate_advisory(
+        self, advisory_id: str, summary: str, version_keys: list[str]
+    ) -> None:
+        """Create a test Advisory with AFFECTS edges to the given PackageVersion keys.
+
+        Used only by the benchmark gate script (Requirement 7.7).
+        """
+
+        def job(conn: Any) -> None:
+            conn.cursor().execute(
+                UPSERT_GATE_ADVISORY,
+                {"id": advisory_id, "summary": summary, "keys": version_keys},
+            )
+
+        await self.run(job, write=True)
+
+    async def exposure_for_advisory(
+        self, advisory_id: str, maxlen: int = 13, *, timeout: float | None = None
+    ) -> list[dict[str, Any]]:
+        """Q-R1: shortest path per (service, affected version) (Requirements 7.1, 7.4).
+
+        Each row has ``service``, ``vkey``, ``eco``, ``name``, ``version``, ``len`` and ``path``
+        (a list of node maps, Service first). Paths use only edges owned by that service.
+        """
+
+        def job(conn: Any) -> list[dict[str, Any]]:
+            cur = conn.cursor()
+            cur.execute(EXPOSURE_FOR_ADVISORY, {"id": advisory_id, "maxlen": maxlen})
+            return [dict(row) for row in cur.fetchall()]
+
+        return await self.run(job, timeout=timeout)
 
     async def dump(self) -> list[str]:
         return await self.run(canonical_dump)
