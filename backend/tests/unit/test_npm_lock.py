@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -61,3 +62,32 @@ def test_deep_nesting_is_rejected():
         parse_package_lock(_lock({key: {"version": "1.0.0"}}))
     with pytest.raises(ParseError):
         parse_package_lock(b"[" * 100000 + b"]" * 100000)
+
+
+FIXTURES = Path(__file__).parent.parent / "fixtures"
+
+
+def test_real_shaped_lockfile_fixture():
+    parsed = parse_package_lock((FIXTURES / "package-lock.v3.json").read_bytes())
+    names = {(p.name, p.version) for p in parsed.packages}
+    # nested copies at two versions, alias under its real name, link entry skipped
+    assert {("debug", "4.3.4"), ("debug", "2.6.9"), ("ms", "2.0.0"), ("ms", "2.1.2")} <= names
+    assert ("strip-ansi", "6.0.1") in names and not any(n == "strip" for n, _ in names)
+    assert not any(d.name == "local-lib" for d in parsed.direct)  # link entry is not a package
+    edges = set(parsed.edges)
+    # nearest node_modules wins for nested copies; optional and peer deps are edges
+    assert ParsedEdge("express", "4.18.2", "debug", "2.6.9") in edges
+    assert ParsedEdge("debug", "2.6.9", "ms", "2.0.0") in edges
+    assert ParsedEdge("debug", "4.3.4", "ms", "2.1.2") in edges
+    assert ParsedEdge("express", "4.18.2", "ms", "2.0.0") in edges  # peer, nested copy wins
+    assert ParsedEdge("strip-ansi", "6.0.1", "ansi-regex", "5.0.1") in edges
+    # a dependency cycle is kept as two edges, with no self-edges
+    assert ParsedEdge("jest", "29.0.0", "jest-cli", "29.0.0") in edges
+    assert ParsedEdge("jest-cli", "29.0.0", "jest", "29.0.0") in edges
+    assert all((e.from_name, e.from_version) != (e.to_name, e.to_version) for e in edges)
+    assert set(parsed.direct) == {
+        DirectRef("express", "4.18.2", False),
+        DirectRef("strip-ansi", "6.0.1", False),
+        DirectRef("jest", "29.0.0", True),
+        DirectRef("fsevents", "2.3.2", False),
+    }

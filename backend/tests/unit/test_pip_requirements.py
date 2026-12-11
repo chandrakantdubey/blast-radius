@@ -50,3 +50,16 @@ def test_duplicate_pin_with_different_version_is_rejected():
 
 def test_duplicate_identical_pin_is_collapsed():
     assert len(parse_requirements(b"a==1\nA==1\n").packages) == 1
+
+
+def test_requirements_fixture_file():
+    from pathlib import Path
+
+    data = (Path(__file__).parent.parent / "fixtures" / "requirements.txt").read_bytes()
+    parsed = parse_requirements(data)
+    assert [(p.name, p.version) for p in parsed.packages] == [
+        ("certifi", "2023.7.22"),
+        ("flask-login", "0.6.2"),
+        ("jinja2", "3.1.2"),
+        ("urllib3", "1.26.5"),
+    ]
