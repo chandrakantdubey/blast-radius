@@ -23,6 +23,21 @@ jobs:
       - name: Test
         run: uv run pytest -q
 
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: No env files or key material tracked
+        run: |
+          ! git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '^\.env\.example$'
+          ! git ls-files | grep -E '\.(pem|key)$'
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

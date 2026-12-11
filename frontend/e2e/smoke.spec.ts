@@ -6,7 +6,8 @@ test("judge workflow on the demo store", async ({ page }) => {
   page.on("pageerror", (e) => errors.push(String(e)));
 
   await page.goto("/");
-  await expect(page.getByRole("button", { name: /couchdb-fauxton/ })).toBeVisible();
+  const services = page.getByRole("list", { name: "Services" });
+  await expect(services.getByRole("button", { name: /couchdb-fauxton/ })).toBeVisible();
   await expect(page.getByText(/nodes · .* relationships/)).toBeVisible();
 
   await page.fill("#search-input", "glob");
@@ -23,7 +24,7 @@ test("judge workflow on the demo store", async ({ page }) => {
   await firstPath.click();
   await expect(firstPath).toHaveAttribute("aria-pressed", "true");
 
-  await page.getByRole("button", { name: /^defectdojo/ }).click();
+  await services.getByRole("button", { name: /defectdojo/ }).click();
   await expect(page.locator("table tbody tr").first()).toBeVisible();
 
   await page.getByRole("tab", { name: "Fix plan" }).click();
