@@ -38,31 +38,31 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
 
 - [ ] 1. Bootstrap repository, steering files, and CI skeleton (0.5 h)
   - Branch: `chore/bootstrap`. Milestone: empty-but-green repository on GitHub.
-  - [-] 1.1 Create the git repository and the public GitHub repository
+  - [x] 1.1 Create the git repository and the public GitHub repository
     - Run `git init -b main` in the workspace root and add a `.gitignore` for Python, Node, `.venv`, `dist`, and scratch `.rl` files (the committed `data/demo.rl` is excepted).
     - Create the public repo with `gh repo create blast-radius --public --source=. --remote=origin` and set topics with `gh repo edit --add-topic relate --add-topic relate-neo4j-hackathon`.
     - Confirm with `date` that the first commit is dated on or after 2026-11-11. If the clock is earlier, stop and ask the user.
     - Make the first commit on `main` containing `.kiro/specs/core-product/` and `.gitignore`, and push it. Use feature branches and PRs for everything after this commit.
     - Verify: `gh repo view --json visibility,repositoryTopics` shows `PUBLIC` and both topics; `git log --format=%cI | tail -1` is on or after 2026-11-11.
     - _Requirements: 21.1_
-  - [~] 1.2 Write the steering files under `.kiro/steering`
+  - [x] 1.2 Write the steering files under `.kiro/steering`
     - `product.md`: purpose, users, constraints (no LLM, no paid API, Cypher-only graph access, offline at runtime), priority legend, and the five approved deviations (fix plan bumps the affected package, `via` on edges, one lockfile per Service, severity from `database_specific.severity`, root and link entries skipped).
     - `tech.md`: Python 3.12 with uv, relate-db 1.6.0, FastAPI, Hypothesis, React, Vite, Cytoscape.js, Vitest, fast-check; the Relate findings F1 to F11 that change how code is written (single DB thread, `key` property for MERGE, no parameters in path bounds, cycle filter on all-paths queries, anchored path queries, statement timeouts).
     - `structure.md`: the package layout and module boundaries from the design (only `db/` imports `relate`; `versions/`, `fixplan.py`, parsers, and `services/` are pure).
     - `git-workflow.md`: branch names, PR rules, Conventional Commits, "CI green before merge", and the test conventions (`# Feature: core-product, Property N: ...` comment on each property test).
     - Verify: all four files exist with front matter `inclusion: always`, and each is under 120 lines.
     - _Requirements: 14.6, 21.11_
-  - [~] 1.3 Scaffold the backend project
+  - [x] 1.3 Scaffold the backend project
     - Create `backend/pyproject.toml` (Python 3.12, `relate-db==1.6.0`, `fastapi`, `uvicorn`, `pydantic`, `packaging`; dev: `pytest`, `hypothesis`, `httpx`, `ruff`, `semver`), `uv.lock`, the `src/blast_radius/` package with `__main__.py` (argparse subcommand stub that prints help), `config.py` (settings from environment: store path, CORS origins, read-only flag, log level), and `tests/{unit,integration,property}/` with one smoke test that imports the package and opens `relate.connect(":memory:")`.
     - Configure `ruff` and `pytest` in `pyproject.toml`; Hypothesis profile with `max_examples=100`.
     - Verify: `uv sync --frozen && uv run ruff check && uv run pytest -q` passes in `backend/`.
     - _Requirements: 19.1, 19.2_
-  - [~] 1.4 Add the CI workflow skeleton, LICENSE, notices stub, and README skeleton
+  - [x] 1.4 Add the CI workflow skeleton, LICENSE, notices stub, and README skeleton
     - `.github/workflows/ci.yml` with a backend job (`uv sync --frozen`, `ruff check`, `pytest`) triggered on push and pull_request, uv cache enabled. The frontend job is added in task 12.
     - `LICENSE` (MIT), `THIRD_PARTY_NOTICES` header with the Python dependencies known so far, `README.md` skeleton with the headings of the hackathon template (Store mode, what the graph models, setup, where data lives, Relate capabilities used, Limitations, demo video), and `.github/pull_request_template.md` with a requirements and verification checklist.
     - Verify: the workflow passes on the PR for this branch; `head -1 LICENSE` shows the MIT header.
     - _Requirements: 19.7, 21.2, 21.7_
-  - [~] 1.5 Push `chore/bootstrap` and open the PR
+  - [-] 1.5 Push `chore/bootstrap` and open the PR
     - Commit with `chore:` messages, `git push -u origin chore/bootstrap`, `gh pr create`, wait for green CI, squash-merge.
     - Verify: `gh pr checks` is all green and `main` contains the scaffold.
     - _Requirements: 19.7_
