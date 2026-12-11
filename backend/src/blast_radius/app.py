@@ -15,6 +15,7 @@ from blast_radius.config import Settings
 from blast_radius.db.repo import Repository
 from blast_radius.db.worker import DbWorker
 from blast_radius.errors import install_error_handlers
+from blast_radius.logging_setup import install_request_logging
 
 
 def discover_routers() -> list[APIRouter]:
@@ -57,6 +58,7 @@ def create_app(settings: Settings | None = None, *, worker: DbWorker | None = No
         allow_headers=["*"],
     )
     install_error_handlers(app)
+    install_request_logging(app)
     for router in discover_routers():
         app.include_router(router, prefix="/api")
     mount_frontend(app, Path(settings.static_dir))

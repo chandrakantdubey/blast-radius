@@ -178,7 +178,12 @@ def _cmd_serve(args: argparse.Namespace) -> int:
         )
         return EXIT_USAGE
     # uvicorn runs the lifespan, which closes the worker on shutdown.
-    uvicorn.run(create_app(settings, worker=worker), host=args.host, port=args.port)
+    from blast_radius.logging_setup import configure_logging
+
+    configure_logging(settings.log_level)
+    uvicorn.run(
+        create_app(settings, worker=worker), host=args.host, port=args.port, log_config=None
+    )
     return 0
 
 
