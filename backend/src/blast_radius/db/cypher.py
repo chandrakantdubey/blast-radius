@@ -91,6 +91,9 @@ UPSERT_EDGES = (  # Q-I5
 DELETE_ORPHAN_PVS = (  # Q-I6
     "MATCH (v:PackageVersion) WHERE NOT (v)<-[:USES_VERSION|DEPENDS_ON]-() DETACH DELETE v"
 )
+DELETE_ORPHAN_PACKAGES = (  # Q-I6b (found by Property 5): drop Packages a replaced lockfile left
+    "MATCH (p:Package) WHERE NOT (p)<-[:RESOLVES_TO|AFFECTS]-() DETACH DELETE p"
+)
 
 # --- Advisory import and matching (Q-I7, Q-I8) ---
 ADVISORIES_FOR_PACKAGES = (  # Q-I7

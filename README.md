@@ -147,10 +147,18 @@ Details and the Relate findings that shaped the design: [docs/architecture.md](d
 
 Frontend: React 18, TypeScript, Vite, TanStack Query, Cytoscape.js with the dagre layout. Graphs
 above 300 elements collapse to the shortest path per service; the full list stays in **Paths**.
+Severity, ecosystem and scope filters narrow the graph, path list, service table and shared view.
+Every control works from the keyboard, nodes are listed in **Inspect** for keyboard selection,
+node labels carry the severity and "affected" in text, and text contrast is at least 4.5:1.
 
 ## Performance
 
-Measured on the development laptop (Intel i5-10210U, 8 GB RAM, Fedora, relate-db 1.6.0):
+Measured on the development laptop (Intel Core i5-10210U, 8 logical CPUs, 7.6 GiB RAM, Fedora,
+Python 3.12, relate-db 1.6.0):
+
+- [docs/benchmark.md](docs/benchmark.md) (`backend/scripts/benchmark.py`): the exposure query for the
+  20 advisories with the most exposure rows, 5 warm-up and 30 measured runs each, on the full demo
+  store: median p50 12.0 ms, worst p95 29.9 ms.
 
 - Exposure query on the largest seed lockfile (pdf.js, 1,331 versions, depth 9): p95 0.111 s
   ([docs/benchmark-gate.md](docs/benchmark-gate.md), `backend/scripts/gate_exposure.py`).
@@ -162,9 +170,9 @@ Measured on the development laptop (Intel i5-10210U, 8 GB RAM, Fedora, relate-db
 ## Testing
 
 ```bash
-cd backend && uv run ruff check && uv run pytest -q          # 348 tests, real Relate, about 2 min
+cd backend && uv run ruff check && uv run pytest -q          # 368 tests incl. property tests, real Relate, about 2 min
 cd frontend && npm run lint && npm run test -- --run         # Vitest unit and component tests
-cd frontend && npm run build && npx playwright test          # end-to-end on a copy of data/demo.rl
+cd frontend && npm run build && npx playwright test          # 6 end-to-end tests on a copy of data/demo.rl
 ```
 
 CI (`.github/workflows/ci.yml`) runs all of these, plus a gitleaks secret scan, on every push and
@@ -213,6 +221,8 @@ Demo video (2 minutes): _link to be added before submission_. Script: [docs/demo
 | Judge queries in the docs return the recorded output | `tests/integration/test_judge_queries.py` |
 | The UI workflow, including a lockfile import, works end to end on the demo store | `frontend/e2e/smoke.spec.ts` |
 | Upload limits, traversal checks, CORS, error hygiene | `tests/unit/test_security.py` |
+| Properties 1 to 28 of the design (Hypothesis, fast-check) | `backend/tests/property/`, `frontend/src/lib/properties.test.ts` |
+| Keyboard use, no horizontal scroll at 360 and 1920 px, filters, contrast | `frontend/e2e/smoke.spec.ts`, `frontend/src/lib/contrast.test.ts` |
 | Cargo.lock, uv.lock, poetry.lock parsing; shared exposure; comparison | `tests/unit/test_toml_locks.py`, `tests/integration/test_overlap_api.py` |
 
 ## Documentation

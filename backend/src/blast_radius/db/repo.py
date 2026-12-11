@@ -19,6 +19,7 @@ from blast_radius.db.cypher import (
     COUNT_RELATIONSHIPS,
     DELETE_ADVISORY_AFFECTS,
     DELETE_DEPENDS_ON,
+    DELETE_ORPHAN_PACKAGES,
     DELETE_ORPHAN_PVS,
     DELETE_USES_VERSION,
     EXISTING_PV_KEYS,
@@ -227,6 +228,7 @@ class Repository:
             for batch in batches(edge_rows):
                 cur.execute(UPSERT_EDGES, {"svc": svc, "rows": batch})
             cur.execute(DELETE_ORPHAN_PVS)
+            cur.execute(DELETE_ORPHAN_PACKAGES)
             versions_by_pkey: dict[str, list[str]] = {}
             for r in pv_rows:
                 versions_by_pkey.setdefault(r["pkey"], []).append(r["ver"])

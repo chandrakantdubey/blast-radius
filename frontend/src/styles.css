@@ -60,7 +60,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sev { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 3px; color: #fff; white-space: nowrap; }
 .sev-critical { background: #8f1d17; }
 .sev-high { background: #c2362b; }
-.sev-medium { background: #a86907; }
+.sev-medium { background: #94600a; }
 .sev-low { background: #4b6b8a; }
 .sev-unknown { background: #6b7280; }
 
@@ -148,3 +148,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cmp-list { list-style: none; margin: 0; padding: 0; }
 .cmp-list li { padding: 2px 0; border-bottom: 1px solid var(--bg); }
 @media (max-width: 720px) { .cmp { grid-template-columns: 1fr; } }
+
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 0; }
+.fgroup { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.fgroup legend { float: left; font-size: 11.5px; color: var(--muted); margin-right: 4px; padding: 0; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); cursor: pointer; }
+.chip input { margin: 0; width: 12px; height: 12px; }
+.chip.on { border-color: var(--accent); background: #e8eef5; color: var(--accent); font-weight: 600; }
+.chip:focus-within { outline: 2px solid var(--hl); outline-offset: 1px; }

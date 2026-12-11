@@ -1,6 +1,6 @@
 # Project status
 
-Last updated 2026-12-11 (IST, late evening), release `v1.1.0`.
+Last updated 2026-12-12 (IST, early morning), release `v1.2.0`.
 
 ## Done and verified
 
@@ -14,13 +14,15 @@ Last updated 2026-12-11 (IST, late evening), release `v1.1.0`.
 | Latency targets on the demo store (exposure p95 < 1 s, fix plan p95 < 2 s) | `test_demo_store.py` |
 | Cargo.lock, uv.lock, poetry.lock import; crates.io advisories (zola seed) | `test_toml_locks.py`, `test_overlap_api.py` |
 | Shared exposure and two-service comparison (API and UI) | `test_overlap_api.py`, Vitest, Playwright |
-| Property tests for Properties 2, 6, 16, 17, 18, 23, 24, 25 | `tests/property/test_properties.py`, `tests/unit/test_security.py` |
-| UI: search, graph, path highlight, inspect, service table, fix plan, import, shared, compare | Vitest (20), Playwright (2) on a copy of `data/demo.rl` |
+| Property tests for all 28 design properties | `backend/tests/property/`, `tests/unit/test_security.py`, `frontend/src/lib/properties.test.ts` |
+| Filters, keyboard use, contrast, 360 px layout (Req 16) | Playwright, `contrast.test.ts` |
+| Benchmark (Req 20) | `backend/scripts/benchmark.py`, [benchmark.md](benchmark.md), `test_benchmark.py` |
+| UI: search, graph, path highlight, inspect, service table, fix plan, import, shared, compare | Vitest (24), Playwright (6) on a copy of `data/demo.rl` |
 | Security controls | `tests/unit/test_security.py`, gitleaks in CI |
 | Docs match the store | `tests/integration/test_docs.py`, `test_judge_queries.py` |
 | Submission checks | `backend/scripts/check_submission.py` (all pass; video pending) |
 
-Totals: backend 348 tests, frontend 20 unit and component tests, 2 end-to-end tests.
+Totals: backend 368 tests, frontend 24 unit, component and property tests, 6 end-to-end tests.
 CI runs backend, frontend, e2e and secret scan on every push and pull request.
 
 ## Remaining (needs the author)
@@ -29,11 +31,10 @@ CI runs backend, frontend, e2e and secret scan on every push and pull request.
   unlisted, and add the link to the README "Demo video" section.
 - Submit on Devpost before 2026-12-12 07:30 IST using [submission.md](submission.md).
 
-## Not done (out of scope for the deadline)
+## Not done
 
-- Remaining optional property tests (Properties 1, 3 to 5, 7 to 15, 19 to 22) are covered by
-  example-based tests instead. Properties 22, 27 and 28 have no task.
-- Requirement 20 benchmark beyond the hour-3 gate and the demo-store latency test.
+Every requirement in `.kiro/specs/core-product/requirements.md` (P0, P1, P2) is implemented.
+Property 5 found a real bug (orphan `Package` nodes after a lockfile replace), now fixed.
 
 ## Known limitations
 

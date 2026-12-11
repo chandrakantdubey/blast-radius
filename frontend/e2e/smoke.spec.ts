@@ -64,3 +64,48 @@ test("import a requirements.txt through the UI", async ({ page }) => {
   // After an import every query refetches through the single DB thread; CI runners are slower.
   await expect(page.locator("table tbody tr").first()).toBeVisible({ timeout: 30_000 });
 });
+
+test("keyboard only: search, open an advisory, select a path", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("list", { name: "Services" }).getByRole("button").first().waitFor();
+  await page.locator("#search-input").focus();
+  await page.keyboard.type("glob");
+  await page.keyboard.press("Enter");
+  const hit = page.getByRole("list", { name: "Search results" }).getByRole("button", { name: /GHSA-c6wh-w8c3-cv3g/ });
+  await hit.focus();
+  await expect(hit).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("graph")).toBeVisible();
+  const firstPath = page.locator(".path").first();
+  await firstPath.focus();
+  await page.keyboard.press("Space");
+  await expect(firstPath).toHaveAttribute("aria-pressed", "true");
+  // a visible focus indicator is drawn on focused controls
+  const outline = await firstPath.evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(outline).not.toBe("none");
+});
+
+for (const width of [360, 1920]) {
+  test(`no horizontal page scroll at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.getByRole("list", { name: "Services" }).getByRole("button").first().waitFor();
+    await page.getByRole("button", { name: /Shared exposure/ }).click();
+    await page.locator("table tbody tr").first().waitFor();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test("filters narrow the service table", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("list", { name: "Services" }).getByRole("button", { name: /defectdojo/ }).click();
+  const rows = page.locator("table tbody tr");
+  await rows.first().waitFor();
+  const before = await rows.count();
+  await page.getByRole("group", { name: "Filters" }).getByLabel("CRITICAL").check();
+  await expect(page.getByText(/of \d+ shown/)).toBeVisible();
+  const after = await rows.count();
+  expect(after).toBeLessThan(before);
+  for (const badge of await page.locator("table tbody tr .sev").allTextContents()) expect(badge).toBe("CRITICAL");
+});
