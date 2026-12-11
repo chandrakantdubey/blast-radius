@@ -116,10 +116,7 @@ def test_exposure_and_fix_plan_latency_on_demo_store(tmp_path: Path) -> None:
 
     exposure_times, plan_times = asyncio.run(_with_repo(store, measure))
     assert _p95(plan_times) < 2.0
-    # Requirement 7.7 target is 1 s. On the dev machine (i5-10210U) the p95 over demo advisories
-    # is about 1.4 s, so a miss is reported as xfail rather than hidden or relaxed.
-    if _p95(exposure_times) >= 1.0:
-        pytest.xfail(f"exposure p95 {_p95(exposure_times):.2f}s misses the 1 s target (7.7)")
+    assert _p95(exposure_times) < 1.0, f"exposure p95 {_p95(exposure_times):.2f}s (Req 7.7)"
 
 
 def test_serve_exits_2_on_missing_store(tmp_path: Path) -> None:
