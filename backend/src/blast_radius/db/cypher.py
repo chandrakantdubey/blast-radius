@@ -141,3 +141,61 @@ EXPOSURE_FOR_ADVISORY = (  # Q-R1: shortest path per (service, affected version)
     "ecosystem: n.ecosystem}] AS path "
     "ORDER BY service, len, name, version"
 )
+_NODE_MAP = (
+    "[n IN nodes(p) | {label: labels(n)[0], name: n.name, version: n.version, "
+    "ecosystem: n.ecosystem}]"
+)
+MAX_PATH_DEPTH = 13
+_PATH_QUERY_TEMPLATE = (  # Q-R2: anchored on both ends, cycle filter (F4, F5, F6, F7)
+    "MATCH (s:Service {name:$svc}), (v:PackageVersion {key:$vkey}) "
+    "MATCH p = (s)-[:USES_VERSION|DEPENDS_ON*1..@D@ {via:$svc}]->(v) "
+    "WHERE all(n IN nodes(p) WHERE single(m IN nodes(p) WHERE m = n)) "
+    "RETURN length(p) AS len, @PATH@ AS path "
+    "ORDER BY len, path LIMIT $lim"
+)
+# Bounds cannot be parameters (F4), so one statement is compiled per integer depth.
+PATH_QUERIES: dict[int, str] = {
+    d: _PATH_QUERY_TEMPLATE.replace("@D@", str(d)).replace("@PATH@", _NODE_MAP)
+    for d in range(1, MAX_PATH_DEPTH + 1)
+}
+SERVICE_EXPOSURES = (  # Q-R3: $svc = null means all services
+    "MATCH (s:Service) "
+    "WHERE $svc IS NULL OR s.name = $svc "
+    "MATCH (a:Advisory)-[:AFFECTS]->(v:PackageVersion) "
+    "MATCH p = shortestPath((s)-[:USES_VERSION|DEPENDS_ON*1..13]->(v)) "
+    "WHERE all(r IN relationships(p) WHERE r.via = s.name) "
+    "MATCH (v)-[:RESOLVES_TO]->(:Package)<-[ap:AFFECTS]-(a) "
+    "RETURN s.name AS service, a.id AS advisory, a.summary AS summary, "
+    "a.severity AS severity, v.key AS vkey, v.ecosystem AS eco, v.name AS name, "
+    "v.version AS version, ap.fixed AS fixed, ap.ranges AS ranges, "
+    "ap.versions AS versions, length(p) AS len, " + _NODE_MAP + " AS path "
+    "ORDER BY service, advisory, len, name, version"
+)
+PACKAGE_BY_KEY = "MATCH (p:Package {key:$pkey}) RETURN p.ecosystem AS eco, p.name AS name"  # Q-R4
+ADVISORIES_FOR_PACKAGE = (  # Q-R4
+    "MATCH (a:Advisory)-[:AFFECTS]->(p:Package {key:$pkey}) RETURN a.id AS id ORDER BY id"
+)
+SEARCH_ADVISORIES = (  # Q-R5
+    "MATCH (n:Advisory) SEARCH n IN (FULLTEXT INDEX advisory_ft FOR $q LIMIT $lim) SCORE AS s "
+    "RETURN n.id AS id, n.summary AS summary, s ORDER BY s DESC, id"
+)
+SEARCH_PACKAGES = (  # Q-R5
+    "MATCH (n:Package) SEARCH n IN (FULLTEXT INDEX package_ft FOR $q LIMIT $lim) SCORE AS s "
+    "RETURN n.ecosystem AS eco, n.name AS name, s ORDER BY s DESC, name"
+)
+_SERVICE_COLUMNS = (
+    "s.name AS name, s.format AS format, s.ecosystem AS eco, s.source_file AS file, "
+    "s.sha256 AS sha, s.imported_at AS ts, s.pv_count AS pv_count, "
+    "s.direct_count AS direct_count"
+)
+LIST_SERVICES = f"MATCH (s:Service) RETURN {_SERVICE_COLUMNS} ORDER BY name"  # Q-R6
+GET_SERVICE = f"MATCH (s:Service {{name:$svc}}) RETURN {_SERVICE_COLUMNS}"  # Q-R6
+_ADVISORY_COLUMNS = (
+    "a.id AS id, a.summary AS summary, a.severity AS severity, a.published AS published, "
+    "a.modified AS modified, a.aliases AS aliases, a.source_file AS file, "
+    "a.sha256 AS sha, a.imported_at AS ts"
+)
+LIST_ADVISORIES = (  # Q-R6
+    f"MATCH (a:Advisory) RETURN {_ADVISORY_COLUMNS} ORDER BY id SKIP $offset LIMIT $lim"
+)
+GET_ADVISORY = f"MATCH (a:Advisory {{id:$id}}) RETURN {_ADVISORY_COLUMNS}"  # Q-R6

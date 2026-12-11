@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any, TypeVar
 
 from blast_radius.db.cypher import (
+    ADVISORIES_FOR_PACKAGE,
     ADVISORIES_FOR_PACKAGES,
     COUNT_NODES,
     COUNT_RELATIONSHIPS,
@@ -19,9 +20,19 @@ from blast_radius.db.cypher import (
     DELETE_USES_VERSION,
     EXISTING_PV_KEYS,
     EXPOSURE_FOR_ADVISORY,
+    GET_ADVISORY,
+    GET_SERVICE,
     INSTALLED_VERSIONS,
     LINK_AFFECTED_VERSIONS,
+    LIST_ADVISORIES,
+    LIST_SERVICES,
+    MAX_PATH_DEPTH,
+    PACKAGE_BY_KEY,
+    PATH_QUERIES,
     RESET_STORE,
+    SEARCH_ADVISORIES,
+    SEARCH_PACKAGES,
+    SERVICE_EXPOSURES,
     SERVICE_PROVENANCE,
     UPSERT_ADVISORY,
     UPSERT_ADVISORY_PACKAGES,
@@ -313,6 +324,85 @@ class Repository:
         def job(conn: Any) -> list[dict[str, Any]]:
             cur = conn.cursor()
             cur.execute(EXPOSURE_FOR_ADVISORY, {"id": advisory_id, "maxlen": maxlen})
+            return [dict(row) for row in cur.fetchall()]
+
+        return await self.run(job, timeout=timeout)
+
+    async def list_services(self) -> list[dict[str, Any]]:
+        """Q-R6: every Service with provenance and counts, ordered by name."""
+        return await self._rows(LIST_SERVICES, {})
+
+    async def get_service(self, name: str) -> dict[str, Any] | None:
+        rows = await self._rows(GET_SERVICE, {"svc": name})
+        return rows[0] if rows else None
+
+    async def get_advisory(self, advisory_id: str) -> dict[str, Any] | None:
+        rows = await self._rows(GET_ADVISORY, {"id": advisory_id})
+        return rows[0] if rows else None
+
+    async def list_advisories(self, limit: int, offset: int = 0) -> list[dict[str, Any]]:
+        """Q-R6: Advisories ordered by id. ``exposed_only`` filtering is done by the caller
+        from ``service_exposures`` (design: no extra Cypher)."""
+        return await self._rows(LIST_ADVISORIES, {"lim": limit, "offset": offset})
+
+    async def package_exists(self, eco: str, name: str) -> bool:
+        return bool(await self._rows(PACKAGE_BY_KEY, {"pkey": f"{eco}:{name}"}))
+
+    async def advisories_for_package(self, eco: str, name: str) -> list[str]:
+        """Q-R4: ids of Advisories with an AFFECTS edge to the Package, sorted."""
+        rows = await self._rows(ADVISORIES_FOR_PACKAGE, {"pkey": f"{eco}:{name}"})
+        return [r["id"] for r in rows]
+
+    async def all_paths(
+        self, service: str, vkey: str, max_depth: int, limit: int,
+        *, timeout: float | None = None,
+    ) -> list[dict[str, Any]]:
+        """Q-R2: acyclic paths from a Service to one PackageVersion over that Service's own
+        edges, shortest first, at most ``limit`` rows (Requirements 7.2, 7.4, 7.8)."""
+        if max_depth not in PATH_QUERIES:
+            raise ValueError(f"max_depth must be between 1 and {MAX_PATH_DEPTH}")
+        return await self._rows(
+            PATH_QUERIES[max_depth],
+            {"svc": service, "vkey": vkey, "lim": limit},
+            timeout=timeout,
+        )
+
+    async def service_exposures(
+        self, service: str | None = None, *, timeout: float | None = None
+    ) -> list[dict[str, Any]]:
+        """Q-R3: one row per (service, advisory, affected version) with its shortest path."""
+        return await self._rows(SERVICE_EXPOSURES, {"svc": service}, timeout=timeout)
+
+    async def search(self, q: str, limit: int) -> list[dict[str, Any]]:
+        """Q-R5: advisory and package full-text hits merged by score, then id.
+
+        ``q`` must already be sanitized by the caller; it is passed as a bound parameter.
+        """
+        def job(conn: Any) -> list[dict[str, Any]]:
+            cur = conn.cursor()
+            hits: list[dict[str, Any]] = []
+            cur.execute(SEARCH_ADVISORIES, {"q": q, "lim": limit})
+            hits.extend(
+                {"kind": "advisory", "id": r["id"], "summary": r["summary"], "score": r["s"]}
+                for r in cur.fetchall()
+            )
+            cur.execute(SEARCH_PACKAGES, {"q": q, "lim": limit})
+            hits.extend(
+                {"kind": "package", "id": f"{r['eco']}:{r['name']}", "eco": r["eco"],
+                 "name": r["name"], "score": r["s"]}
+                for r in cur.fetchall()
+            )
+            hits.sort(key=lambda h: (-h["score"], h["id"]))
+            return hits[:limit]
+
+        return await self.run(job)
+
+    async def _rows(
+        self, statement: str, params: dict[str, Any], *, timeout: float | None = None
+    ) -> list[dict[str, Any]]:
+        def job(conn: Any) -> list[dict[str, Any]]:
+            cur = conn.cursor()
+            cur.execute(statement, params)
             return [dict(row) for row in cur.fetchall()]
 
         return await self.run(job, timeout=timeout)
