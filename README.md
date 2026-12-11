@@ -211,7 +211,7 @@ Demo video (2 minutes): _link to be added before submission_. Script: [docs/demo
 - [docs/judge-queries.md](docs/judge-queries.md): Cypher to run against the store yourself
 - [docs/benchmark-gate.md](docs/benchmark-gate.md): the early performance gate
 - [docs/ai-disclosure.md](docs/ai-disclosure.md): AI tools used during development
-- [docs/demo-script.md](docs/demo-script.md), [docs/submission.md](docs/submission.md)
+- [docs/demo-script.md](docs/demo-script.md), [docs/submission.md](docs/submission.md), [docs/status.md](docs/status.md)
 - `.kiro/specs/core-product/`: requirements, design and task plan this was built from
 
 ## License

@@ -36,7 +36,7 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
 
 ## Tasks
 
-- [ ] 1. Bootstrap repository, steering files, and CI skeleton (0.5 h)
+- [x] 1. Bootstrap repository, steering files, and CI skeleton (0.5 h)
   - Branch: `chore/bootstrap`. Milestone: empty-but-green repository on GitHub.
   - [x] 1.1 Create the git repository and the public GitHub repository
     - Run `git init -b main` in the workspace root and add a `.gitignore` for Python, Node, `.venv`, `dist`, and scratch `.rl` files (the committed `data/demo.rl` is excepted).
@@ -62,46 +62,46 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
     - `LICENSE` (MIT), `THIRD_PARTY_NOTICES` header with the Python dependencies known so far, `README.md` skeleton with the headings of the hackathon template (Store mode, what the graph models, setup, where data lives, Relate capabilities used, Limitations, demo video), and `.github/pull_request_template.md` with a requirements and verification checklist.
     - Verify: the workflow passes on the PR for this branch; `head -1 LICENSE` shows the MIT header.
     - _Requirements: 19.7, 21.2, 21.7_
-  - [-] 1.5 Push `chore/bootstrap` and open the PR
+  - [x] 1.5 Push `chore/bootstrap` and open the PR
     - Commit with `chore:` messages, `git push -u origin chore/bootstrap`, `gh pr create`, wait for green CI, squash-merge.
     - Verify: `gh pr checks` is all green and `main` contains the scaffold.
     - _Requirements: 19.7_
 
-- [ ] 2. Implement DbWorker, schema, and repository skeleton (0.75 h)
+- [x] 2. Implement DbWorker, schema, and repository skeleton (0.75 h)
   - Branch: `feat/db-worker`. Milestone: one-thread Relate access with an idempotent schema and proven durability.
-  - [~] 2.1 Implement `db/worker.py` and `errors.py`
+  - [x] 2.1 Implement `db/worker.py` and `errors.py`
     - `DbWorker`: one thread that calls `relate.connect(path)` (or `read_only=True`), loops over a `queue.Queue` of jobs, resolves a `Future` per job, sets `statement_timeout` (5 s reads, 120 s imports), wraps write jobs in `autocommit = False` with commit or rollback, maps Relate exceptions to typed errors (`QueryTimeout`, `StoreLocked`, `ReadOnlyViolation`, `Conflict`), and closes the connection on its own thread in `shutdown()` with a 5 s join.
     - Add `ApiError` and the repository exception types in `errors.py`.
     - Verify: a unit test starts a worker on `:memory:`, runs a read and a failing write, and shows the thread still accepts jobs; `uv run pytest tests/unit -q` passes.
     - _Requirements: 14.1, 14.4, 14.5_
-  - [~] 2.2 Implement `db/schema.py`, `db/cypher.py` (DDL part), and `db/dump.py`
+  - [x] 2.2 Implement `db/schema.py`, `db/cypher.py` (DDL part), and `db/dump.py`
     - Idempotent DDL exactly as in the design: `key` constraints created first, then the composite constraints and the two full-text indexes. Add the canonical dump queries that return sorted JSON lines without internal ids.
     - Verify: calling `ensure_schema` twice on a file store raises no error and `relate info -d <file>` lists all constraints and both indexes.
     - _Requirements: 6.1, 6.3, 6.5, 6.6_
-  - [~] 2.3 Implement the `Repository` skeleton in `db/repo.py`
+  - [x] 2.3 Implement the `Repository` skeleton in `db/repo.py`
     - `run(fn)` bridging `asyncio.wrap_future`, `ensure_schema`, `counts`, `dump`, `reset_store_contents`, `close`. Cypher text is taken only from `db/cypher.py`; every value is a bound parameter.
     - Verify: an async integration test creates a file store in `tmp_path`, calls `ensure_schema` and `counts`, and gets zero nodes.
     - _Requirements: 6.7, 14.2, 14.3_
   - [ ]* 2.4 Write property test for the database worker
     - **Property 26: The database worker serializes access and survives failures**
     - **Validates: Requirements 14.1, 14.5**
-  - [~] 2.5 Write integration tests for schema, durability, locking, and read-only mode (real Relate, no mocks)
+  - [x] 2.5 Write integration tests for schema, durability, locking, and read-only mode (real Relate, no mocks)
     - Idempotent schema setup; each of the four uniqueness constraints raises `relate.IntegrityError` on a duplicate; hostile strings (quotes, `}`, `//`, Cypher fragments) are stored and read back verbatim; a second process gets `storage locked`; a `read_only=True` store rejects writes.
     - SIGKILL test: spawn a writer subprocess, commit, `kill -9`, reopen in a new process, assert the data is present.
     - Verify: `uv run pytest tests/integration -q` passes.
     - _Requirements: 6.3, 6.6, 6.7, 19.3, 19.4, 19.5_
-  - [~] 2.6 Push `feat/db-worker` and open the PR
+  - [x] 2.6 Push `feat/db-worker` and open the PR
     - Verify: CI green; PR description lists Requirements 6.1, 6.3, 6.5, 6.6, 14.1 to 14.5, 19.5.
     - _Requirements: 14.1, 14.5, 19.5_
 
-- [ ] 3. Implement lockfile parsers and the import pipeline (1.25 h)
+- [x] 3. Implement lockfile parsers and the import pipeline (1.25 h)
   - Branch: `feat/ingest-lockfiles`. Milestone: a real `package-lock.json` or `requirements.txt` becomes a Service subgraph in Relate, replaceable and idempotent.
-  - [~] 3.1 Implement `ingest/models.py` and `ingest/npm_lock.py`
+  - [x] 3.1 Implement `ingest/models.py` and `ingest/npm_lock.py`
     - Frozen dataclasses `ParsedLockfile`, `ParsedPackage`, `ParsedEdge`, `DirectRef`, and `ParseError(file_name, location, reason)`.
     - Parse `package-lock.json` v2 and v3 per the design: skip the root `""` entry and `link: true` or versionless entries, use `entry.name` for aliases, resolve dependencies with the Node resolution rule, take direct dependencies from the root entry, de-duplicate edges, drop self-edges, and guard against deep nesting.
     - Verify: a unit test parses a small fixture with nested `node_modules` copies at two versions and gets two distinct PackageVersions.
     - _Requirements: 1.1, 1.7, 1.9, 1.10_
-  - [~] 3.2 Implement `ingest/pip_requirements.py`
+  - [x] 3.2 Implement `ingest/pip_requirements.py`
     - Line continuation, comment and marker stripping, `--hash` removal, PEP 503 normalization, the pin regex from the design, rejection of any other non-blank line with `line N`, and rejection of duplicate pins with different versions.
     - Verify: a unit test parses a fixture with extras, markers, and hashes; a fixture with `-r other.txt` raises `ParseError` at the correct line.
     - _Requirements: 1.2, 1.3, 1.7_
@@ -111,54 +111,54 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
   - [ ]* 3.4 Write property test for requirements.txt round trip
     - **Property 2: requirements.txt render-parse round trip**
     - **Validates: Requirements 1.2, 1.3**
-  - [~] 3.5 Implement `import_lockfile` in `db/repo.py`, `db/cypher.py`, and `ingest/pipeline.py`
+  - [x] 3.5 Implement `import_lockfile` in `db/repo.py`, `db/cypher.py`, and `ingest/pipeline.py`
     - Compute sha256 of the bytes, parse before opening a transaction, then run one write job: sha256 shortcut (`unchanged=True`) unless `force`, delete by `via` (Q-I1), upsert Service with provenance (Q-I2), batches of 500 for Q-I3, Q-I4, Q-I5, orphan cleanup (Q-I6), commit; any exception rolls back.
     - Verify: an integration test imports a fixture twice (with and without `force`) and counts are unchanged; importing a changed file replaces the edges of that Service only.
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 6.4_
   - [ ]* 3.6 Write property test for invalid lockfiles
     - **Property 3: Invalid lockfiles are rejected with a location and write nothing**
     - **Validates: Requirements 1.7**
-  - [~] 3.7 Write parser fixture tests and import integration tests
+  - [x] 3.7 Write parser fixture tests and import integration tests
     - Use fixtures cut from real lockfiles: nested versions, aliases, link entries, optional and peer dependencies, a cycle. Cover provenance fields, the `via` property on edges, and one-lockfile-per-Service behavior (two Services built from one npm and one pip file).
     - Verify: `uv run pytest tests/unit tests/integration -q` passes.
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 1.9, 1.10_
-  - [~] 3.8 Push `feat/ingest-lockfiles` and open the PR
+  - [x] 3.8 Push `feat/ingest-lockfiles` and open the PR
     - Verify: CI green; PR lists Requirements 1.1 to 1.7, 1.9, 1.10.
     - _Requirements: 1.1, 1.2_
 
-- [ ] 4. Select seed projects and run the hour-3 benchmark gate (0.5 h)
+- [x] 4. Select seed projects and run the hour-3 benchmark gate (0.5 h)
   - Branch: `feat/benchmark-gate`. Milestone: measured proof that exposure queries are fast on a real lockfile before more code is built.
-  - [~] 4.1 Select Seed_Projects and commit their lockfiles with provenance
+  - [x] 4.1 Select Seed_Projects and commit their lockfiles with provenance
     - Choose 4 to 6 MIT, Apache-2.0, BSD, or ISC projects (older tags that pin known vulnerable packages such as `lodash`, `minimist`, `jinja2`, `urllib3`). Commit lockfiles under `data/seeds/<project>/`, write `data/seeds/manifest.json` (project, URL, commit sha, license, retrieved date, sha256, fixed `imported_at` clock value) and `data/seeds/README.md` listing the same fields.
     - Verify: a smoke test checks each manifest sha256 against the file and each license against the allowed set; total package versions across seeds are at least 2,000 when counted by the parsers.
     - _Requirements: 13.2, 13.3, 13.4_
-  - [~] 4.2 Implement Q-R1 (`exposure_for_advisory`) in `db/repo.py` and `db/cypher.py`
+  - [x] 4.2 Implement Q-R1 (`exposure_for_advisory`) in `db/repo.py` and `db/cypher.py`
     - Exactly the verified query from the design: anchored `shortestPath` with the `via` predicate and a `maxlen` parameter, returning the path as a list of node maps.
     - Verify: an integration test on a hand-built graph returns the expected service, length, and path.
     - _Requirements: 7.1, 7.4_
-  - [~] 4.3 Write the gate script and record the result
+  - [x] 4.3 Write the gate script and record the result
     - `backend/scripts/gate_exposure.py`: import the largest seed lockfile into a temp store, attach a test Advisory with `AFFECTS` edges to the five deepest package versions using repository helper calls, time Q-R1 over 5 warm-up and 30 measured runs, print p50 and p95, and write `docs/benchmark-gate.md` with the machine description.
     - Decision rule written into the doc: p95 below 0.25 s continues as designed; otherwise apply the risk-register fallback (reachability from direct dependencies with `*0..N {via}` and `DISTINCT`, and cap seeds at 1,500 package versions) before task 6.
     - Verify: `uv run python scripts/gate_exposure.py` exits 0 and `docs/benchmark-gate.md` contains the p95 and a pass or fallback line.
     - _Requirements: 7.7_
-  - [~] 4.4 Push `feat/benchmark-gate` and open the PR
+  - [x] 4.4 Push `feat/benchmark-gate` and open the PR
     - Verify: CI green; PR description pastes the gate result.
     - _Requirements: 7.7, 13.3_
 
-- [~] 5. Checkpoint - hour-3 gate decision
+- [x] 5. Checkpoint - hour-3 gate decision
   - Ensure all tests pass, ask the user if questions arise. Report the gate p95 and whether the fallback was applied before continuing.
 
-- [ ] 6. Implement the Version_Evaluator (1.25 h)
+- [x] 6. Implement the Version_Evaluator (1.25 h)
   - Branch: `feat/version-evaluator`. Milestone: deterministic, oracle-checked range evaluation for npm, crates.io, and PyPI.
-  - [~] 6.1 Implement `versions/semver.py`
+  - [x] 6.1 Implement `versions/semver.py`
     - SemVer 2.0.0 parse with the official regex and precedence comparison (numeric identifiers lower than alphanumeric, shorter prerelease list lower on equal prefix, build metadata ignored). Raise `VersionParseError` on invalid input.
     - Verify: unit test of the semver.org precedence example chain `1.0.0-alpha < 1.0.0-alpha.1 < 1.0.0-alpha.beta < 1.0.0-beta < 1.0.0-beta.2 < 1.0.0-beta.11 < 1.0.0-rc.1 < 1.0.0`.
     - _Requirements: 4.4, 5.1_
-  - [~] 6.2 Implement `versions/pep440.py`
+  - [x] 6.2 Implement `versions/pep440.py`
     - Wrapper over `packaging.version.Version`; `InvalidVersion` becomes `VersionParseError`.
     - Verify: unit test compares epoch, pre, post, dev, and local forms.
     - _Requirements: 4.5_
-  - [~] 6.3 Implement `versions/ranges.py`
+  - [x] 6.3 Implement `versions/ranges.py`
     - `OsvRange`, `Event`, `Verdict`, `evaluate`, and `lowest_fixed_outside` following the interval algorithm in the design (event sort with `introduced` before `last_affected` before `fixed` at equal versions, `introduced: "0"` lowest, unbounded last interval, explicit `versions` list compared by parsed value, `UNMATCHED` for unparseable versions, skipped ranges with unparseable boundaries).
     - Verify: `uv run pytest tests/unit -q` passes for hand cases from three real OSV records.
     - _Requirements: 4.4, 4.5, 4.8, 9.2_
@@ -168,29 +168,29 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
   - [ ]* 6.5 Write property test for PEP 440 evaluation against an oracle
     - **Property 7: PEP 440 range evaluation agrees with an independent oracle**
     - **Validates: Requirements 4.5, 4.8**
-  - [~] 6.6 Write the evaluator case table
+  - [x] 6.6 Write the evaluator case table
     - At least 30 npm and 30 PyPI cases drawn from the OSV snapshot candidates and the semver and PEP 440 specifications, including boundaries (`introduced` equals version, `fixed` equals version, `last_affected` equals version), prereleases, epochs, and unparseable strings. Required by Requirement 19.6.
     - Verify: `uv run pytest tests/unit/test_evaluator_cases.py -q` reports at least 60 cases.
     - _Requirements: 19.6, 4.4, 4.5, 4.8_
-  - [~] 6.7 Push `feat/version-evaluator` and open the PR
+  - [x] 6.7 Push `feat/version-evaluator` and open the PR
     - Verify: CI green; PR lists Requirements 4.4, 4.5, 4.8, 19.6.
     - _Requirements: 4.4, 4.5_
 
-- [ ] 7. Implement OSV snapshot, advisory import, and matching (1.25 h)
+- [x] 7. Implement OSV snapshot, advisory import, and matching (1.25 h)
   - Branch: `feat/osv-import`. Milestone: real advisories matched by range to real package versions, repeatable offline.
-  - [~] 7.1 Write the snapshot fetch script and commit the OSV snapshot
+  - [x] 7.1 Write the snapshot fetch script and commit the OSV snapshot
     - `backend/scripts/fetch_osv.py` (the only network code; used once, never at runtime) reads the package names from the seed lockfiles, downloads OSV records for npm and PyPI from the OSV API, writes `data/osv/<ecosystem>/<id>.json`, and writes `data/osv/manifest.json` with retrieval date, source URL, and sha256 per file.
     - Verify: a smoke test checks every manifest sha256 against its file and that the manifest has the retrieval date and source URL.
     - _Requirements: 4.1_
-  - [~] 7.2 Implement `ingest/osv.py`
+  - [x] 7.2 Implement `ingest/osv.py`
     - `validate_osv` requires `id`, `modified`, and a non-empty `affected` with `package.ecosystem` and `package.name`; skips unsupported ecosystems with a reason; reads Severity from `database_specific.severity` (default `UNKNOWN`); builds `ranges` (SEMVER and ECOSYSTEM only, GIT counted and ignored), `versions`, and sorted `fixed`; summary falls back to the first 200 characters of `details`. A bad file yields `{file, field, reason}`.
     - Verify: unit test with one valid, one missing-`id`, and one GIT-only record.
     - _Requirements: 4.2, 4.3, 4.7_
-  - [~] 7.3 Implement `ingest/matcher.py`, `import_advisory`, and lockfile-side matching
+  - [x] 7.3 Implement `ingest/matcher.py`, `import_advisory`, and lockfile-side matching
     - `import_advisory` (Q-I8.1 to Q-I8b) in one transaction; `import_advisories(dir)` continues past bad files; `import_lockfile` calls Q-I7 and the evaluator for the new package keys, so import order does not change the result. Unmatched versions are reported with reasons and get no edge.
     - Verify: an integration test imports an advisory then a lockfile and the reverse; both orders give equal dumps.
     - _Requirements: 4.2, 4.3, 4.6, 4.8, 4.9, 6.4_
-  - [~] 7.4 Add the `import-advisories` CLI command in `__main__.py`
+  - [x] 7.4 Add the `import-advisories` CLI command in `__main__.py`
     - `uv run python -m blast_radius import-advisories --store <file> --dir data/osv` prints a report: imported, skipped with field, unmatched.
     - Verify: running it twice on a scratch store prints identical counts and `counts()` is unchanged on the second run.
     - _Requirements: 4.2, 4.7, 4.9_
@@ -209,39 +209,39 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
   - [ ]* 7.9 Write property test for replace semantics
     - **Property 5: Re-importing a changed lockfile equals a fresh import**
     - **Validates: Requirements 1.6**
-  - [~] 7.10 Check seed coverage and write OSV notices
+  - [x] 7.10 Check seed coverage and write OSV notices
     - Import all seed lockfiles and the snapshot into a scratch store and assert at least 10 Advisories with an Exposure and at least 2 Advisories exposing 2 or more Services (Requirement 13.4, checked early at about hour 6). If short, add seed projects or older tags and refetch before moving on.
     - Add the OSV data source, CC-BY 4.0 for GitHub Advisory Database records, and attribution text to `THIRD_PARTY_NOTICES`; add a smoke test that greps for "OSV" and "CC-BY 4.0".
     - Verify: `uv run pytest tests/integration/test_seed_coverage.py -q` passes.
     - _Requirements: 4.10, 13.4_
-  - [~] 7.11 Push `feat/osv-import` and open the PR
+  - [x] 7.11 Push `feat/osv-import` and open the PR
     - Verify: CI green; PR lists Requirements 4.1 to 4.3, 4.6 to 4.10.
     - _Requirements: 4.1, 4.2, 4.10_
 
-- [ ] 8. Implement exposure queries, search, and the REST API (2.75 h)
+- [x] 8. Implement exposure queries, search, and the REST API (2.75 h)
   - Branch: `feat/exposure-api`. Milestone: Requirements 7, 8, and 11 answered over HTTP with the error envelope.
-  - [~] 8.1 Implement the application foundation
+  - [x] 8.1 Implement the application foundation
     - `app.py` with `create_app(settings)`, lifespan that starts `DbWorker` and closes it on shutdown, router auto-discovery of `api/routes_*.py` modules (so route tasks never edit `app.py`), `errors.py` handlers for the table in the design, `api/deps.py`, `api/models.py` with every Pydantic model from the design, `routes_health.py` (`/api/health`, `/api/stats` computed from the Store), and the `serve` CLI command with `--store`, `--read-only`, and default bind `127.0.0.1`.
     - Startup failures: missing or unreadable store exits 2 and prints the path and the reseed command; locked store exits 3.
     - Verify: `httpx` test client gets `/api/health` and `/api/stats`; a subprocess test starts `serve` on a missing path and sees exit status 2 and the reseed command in stderr.
     - _Requirements: 13.9, 14.2, 14.3, 14.4, 15.9, 18.7_
-  - [~] 8.2 Implement the read queries in `db/repo.py` and `db/cypher.py`
+  - [x] 8.2 Implement the read queries in `db/repo.py` and `db/cypher.py`
     - Q-R2 `PATH_QUERIES` dictionary compiled once per integer depth 1 to 13 with the cycle filter, `all_paths`, Q-R3 `service_exposures`, Q-R4 package lookups, Q-R5 search statements, Q-R6 lists and counts, `list_advisories`, `list_services`, `get_service`, `get_advisory`.
     - Verify: a unit test asserts `PATH_QUERIES` has exactly the keys 1 to 13 and that no Cypher text is built from request values (grep-based check on `db/`).
     - _Requirements: 6.7, 7.2, 7.4, 7.8_
-  - [~] 8.3 Implement `services/exposure.py` and the advisory and package routes
+  - [x] 8.3 Implement `services/exposure.py` and the advisory and package routes
     - Pure transforms choose one row per service (minimum length, ties by path text), derive `scope` (`direct` when length is 1), and merge `paths=all` results with the shortest path de-duplicated. Routes: `GET /advisories`, `/advisories/{id}`, `/advisories/{id}/exposure`, `/packages/{ecosystem}/{name:path}/exposure`, with `max_depth` 1 to 12 (default 8), `max_paths_per_service` 1 to 20 (default 5), 404 codes, and 422 on out-of-range values.
     - Verify: API tests on a hand-built store return the expected services and paths, 404 `advisory_not_found`, and 422 on `max_depth=13`.
     - _Requirements: 7.1, 7.2, 7.3, 7.5, 7.6_
-  - [~] 8.4 Implement the service routes and ordering
+  - [x] 8.4 Implement the service routes and ordering
     - `services/service_view.py` sorts entries by `(severity rank, shortest path length, advisory id)`. Routes: `GET /services` (provenance and counts from Q-R6, exposure count from one Q-R3 call) and `GET /services/{name}/exposures` (404 `service_not_found`, empty list with 200 when no exposure).
     - Verify: API tests check ordering across two severities and equal lengths, 404, and the empty case.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
-  - [~] 8.5 Implement `services/search.py`, `repo.search`, and `GET /api/search`
+  - [x] 8.5 Implement `services/search.py`, `repo.search`, and `GET /api/search`
     - Sanitize to tokens `[A-Za-z0-9._@/-]+`; empty token list returns 422 `validation_error`; run the advisory and package statements with the text as a parameter; merge by score descending then id; `limit` 1 to 50 (default 20); `q` 2 to 200 characters; map `ProgrammingError` to 422.
     - Verify: API tests with `"`, `(`, and a trailing `\` return 200 or 422; `q` of length 1 and 201 return 422.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5_
-  - [~] 8.6 Write integration tests for each query of Requirements 7, 8, and 11 (real Relate, no mocks)
+  - [x] 8.6 Write integration tests for each query of Requirements 7, 8, and 11 (real Relate, no mocks)
     - A small hand-built graph with known answers, covering a cycle (terminates, acyclic paths), different resolutions of one package per service (no invented paths), `paths=all` bounds, scoped npm names with `/`, package exposure over several advisories, and the 503 `query_timeout` mapping. Required by Requirement 19.4.
     - Verify: `uv run pytest tests/integration -q` passes.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.8, 8.1, 8.5, 11.1, 19.3, 19.4_
@@ -257,17 +257,17 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
   - [ ]* 8.10 Write property test for search robustness
     - **Property 20: Search never fails with a server error and orders by score**
     - **Validates: Requirements 11.1, 11.2, 11.5**
-  - [~] 8.11 Push `feat/exposure-api` and open the PR
+  - [x] 8.11 Push `feat/exposure-api` and open the PR
     - Verify: CI green; PR lists Requirements 7.1 to 7.6, 7.8, 8.1 to 8.5, 11.1 to 11.5, 13.9, 14.2 to 14.4.
     - _Requirements: 7.1, 8.1, 11.1_
 
-- [ ] 9. Implement the fix planner and endpoint (1.0 h)
+- [x] 9. Implement the fix planner and endpoint (1.0 h)
   - Branch: `feat/fix-planner`. Milestone: deterministic greedy plan over affected-package bumps with honest labels.
-  - [~] 9.1 Implement `fixplan.py` (pure)
+  - [x] 9.1 Implement `fixplan.py` (pure)
     - Atoms and pairs; target per affected version via `lowest_fixed_outside`; `unfixable` with reasons `no_fixed_version` and `no_compatible_target`; greedy loop choosing the maximum `(cleared, covered)` with ties by `(name, ecosystem, version)`; per-step `scope`, `removed_path`, `cleared_pairs`, `remaining_pairs`; canonical JSON (sorted keys, compact separators, no timestamp); the `disclaimer` text (no compatibility check, greedy and not provably minimal, covers only snapshot advisories).
     - Verify: a unit test on a hand-built example with a shared transitive package yields one step clearing both services.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7_
-  - [~] 9.2 Implement `routes_fixplan.py` and the repository wiring
+  - [x] 9.2 Implement `routes_fixplan.py` and the repository wiring
     - `GET /api/fix-plan?service=&max_depth=` using Q-R3 atoms; 404 `service_not_found`; single-service mode; response serialized by the canonical function.
     - Verify: API test returns the same bytes on two calls and a 404 for an unknown service.
     - _Requirements: 9.1, 9.7, 9.8_
@@ -289,157 +289,157 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
   - [ ]* 9.8 Write property test for single-service plans
     - **Property 19: A single-service plan equals the plan over that service's atoms**
     - **Validates: Requirements 9.8**
-  - [~] 9.9 Write unit and integration tests for the planner and endpoint
+  - [x] 9.9 Write unit and integration tests for the planner and endpoint
     - Hand examples: shared transitive pin, direct upgrade, unfixable advisory with no fixed version, `no_compatible_target`, tie-break by name, disclaimer present, byte-identical repeat. Store-backed test through the HTTP route. Required by Requirement 19.2 and 19.4.
     - Verify: `uv run pytest -q` passes.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 19.2, 19.4_
-  - [~] 9.10 Push `feat/fix-planner` and open the PR
+  - [x] 9.10 Push `feat/fix-planner` and open the PR
     - Verify: CI green; PR lists Requirements 9.1 to 9.8.
     - _Requirements: 9.1, 9.7_
 
-- [ ] 10. Implement reseed tooling and build the Demo_Store (1.25 h)
+- [x] 10. Implement reseed tooling and build the Demo_Store (1.25 h)
   - Branch: `feat/demo-store`. Milestone: committed `data/demo.rl` rebuilt byte-for-byte equivalent by one command, offline.
-  - [~] 10.1 Implement the `reset` and `reseed` CLI commands
+  - [x] 10.1 Implement the `reset` and `reseed` CLI commands
     - `reset` deletes the store file and creates an initialized empty store. `reseed` runs `reset`, imports `data/osv/**/*.json` sorted by path, then `data/seeds/*` sorted by project name, using the fixed clock from `data/seeds/manifest.json` for `imported_at`, with no network access. Each seed Service is named from the manifest (for example `api-web`, `api-worker` when one project has two lockfiles).
     - Verify: `uv run python -m blast_radius reseed --store /tmp/x.rl` finishes in under 30 s and prints node and relationship counts.
     - _Requirements: 13.5, 13.6, 1.10_
-  - [~] 10.2 Build and commit `data/demo.rl`
+  - [x] 10.2 Build and commit `data/demo.rl`
     - Run `reseed --store data/demo.rl`; check at least 2,000 PackageVersions, at least 10 Advisories with an Exposure, at least 2 Advisories exposing 2 or more Services, and file size well under the 100 MB GitHub limit. If a count is short, adjust the seed set (task 4.1 files) and repeat.
     - Verify: `relate info -d data/demo.rl` lists the labels and counts; `git ls-files data/demo.rl` shows the file tracked.
     - _Requirements: 13.1, 13.2, 13.4_
-  - [~] 10.3 Write the Demo_Store integration tests
+  - [x] 10.3 Write the Demo_Store integration tests
     - Reseed twice into two temp stores and compare canonical dumps and counts; run reseed with sockets disabled; assert the committed `data/demo.rl` meets the minimum counts; assert the p95 of the exposure call over the demo advisories is under 1 s and the fix plan p95 under 2 s (30 runs after 5 warm-ups); assert `serve` exits 2 on a missing store; check manifest sha256 and licenses.
     - Verify: `uv run pytest tests/integration/test_demo_store.py -q` passes.
     - _Requirements: 13.4, 13.5, 13.6, 13.7, 13.9, 7.7, 9.9_
-  - [~] 10.4 Write `docs/judge-queries.md`
+  - [x] 10.4 Write `docs/judge-queries.md`
     - At least three Cypher queries a judge can run against `data/demo.rl` (services exposed to an advisory with the shortest path, packages shared by the most services, advisories by severity), each with the Relate command or Python snippet, and a note that `relate info -d data/demo.rl` works while the backend runs. A test executes each documented query against the Demo_Store.
     - Verify: `uv run pytest tests/integration/test_judge_queries.py -q` passes.
     - _Requirements: 13.8_
-  - [~] 10.5 Push `feat/demo-store` and open the PR
+  - [x] 10.5 Push `feat/demo-store` and open the PR
     - Verify: CI green; PR lists Requirements 13.1 to 13.9 and states the demo store size.
     - _Requirements: 13.1, 13.7_
 
-- [~] 11. Checkpoint - P0 backend complete
+- [x] 11. Checkpoint - P0 backend complete
   - Ensure all tests pass, ask the user if questions arise. Confirm that every P0 backend requirement (1, 4, 6, 7, 8, 9, 11, 13, 14) has merged, and report the Demo_Store counts and measured p95 values.
 
-- [ ] 12. Implement the frontend core (3.0 h)
+- [x] 12. Implement the frontend core (3.0 h)
   - Branch: `feat/frontend-core`. Milestone: Demo_Mode UI with service list, search, graph, paths, inspect panel, and fix plan.
-  - [~] 12.1 Scaffold the frontend and add the CI frontend job
+  - [x] 12.1 Scaffold the frontend and add the CI frontend job
     - `frontend/` with Vite, React 18, TypeScript, TanStack Query, `cytoscape`, `cytoscape-dagre`, ESLint, Vitest, Testing Library, fast-check, `package-lock.json` for Node 22, dev proxy to `/api`, `api/types.ts` mirroring the Pydantic models, and `api/client.ts`. Add the frontend job to `.github/workflows/ci.yml` (`npm ci`, `npm run lint`, `npm run build`, `npm run test -- --run`).
     - Verify: `npm ci && npm run lint && npm run build && npm run test -- --run` pass in `frontend/`.
     - _Requirements: 19.1, 19.7_
-  - [~] 12.2 Implement the pure logic modules
+  - [x] 12.2 Implement the pure logic modules
     - `lib/buildElements.ts` (dedupe nodes by `ecosystem:name@version`, edges by endpoints and scope, text labels on all nodes), `lib/collapse.ts` (above 300 elements keep only the shortest path per service, `expand(service)`), `lib/paths.ts` (node and edge ids to highlight for a path or fix step).
     - Verify: modules compile under `tsc --noEmit` and are covered by task 12.3.
     - _Requirements: 15.2, 15.3, 15.7, 15.8_
-  - [~] 12.3 Write Vitest unit tests for the pure modules
+  - [x] 12.3 Write Vitest unit tests for the pure modules
     - Examples for element de-duplication, collapse threshold at 300 and 301, path highlight sets, and a fix-step highlight. Required by Requirement 19.8.
     - Verify: `npm run test -- --run` passes.
     - _Requirements: 15.3, 15.7, 15.8, 19.8_
   - [ ]* 12.4 Write property test for collapse
     - **Property 21: Frontend collapse keeps one shortest path per service above 300 elements**
     - **Validates: Requirements 15.7**
-  - [~] 12.5 Implement the shell components
+  - [x] 12.5 Implement the shell components
     - `StateViews` (loading, empty, error with `error.code`), `ServiceList`, `SearchBox`, `AdvisoryList`. Every count shown comes from `/api/stats` or the displayed response.
     - Verify: Testing Library tests render each state and the service list from a mocked fetch; the Service list renders within the 3 s target on the Demo_Store when checked manually with `curl -w %{time_total}` on `/api/services`.
     - _Requirements: 15.1, 15.6, 15.9, 15.10_
-  - [~] 12.6 Implement `GraphView`, `graph/style.ts`, and `Legend`
+  - [x] 12.6 Implement `GraphView`, `graph/style.ts`, and `Legend`
     - Cytoscape canvas with the encoding table from the design (round rectangle Service, ellipse PackageVersion with red outline when affected, diamond Advisory, solid direct edges, dashed transitive edges), dagre layout, node labels, and a legend that maps shapes, colors, and edge styles.
     - Verify: a component test mounts `GraphView` with a fixture response and finds the expected node count; `npm run build` passes.
     - _Requirements: 15.2, 15.5, 15.7_
-  - [~] 12.7 Implement `PathList` and `InspectPanel`
+  - [x] 12.7 Implement `PathList` and `InspectPanel`
     - Selecting a path highlights its nodes and edges and fades the rest; selecting a node shows its label and properties, with provenance for Services and Advisories.
     - Verify: component tests select a path and a node and assert the highlight class set and the property list.
     - _Requirements: 15.3, 15.4_
-  - [~] 12.8 Implement `FixPlanPanel` and the service exposure table
+  - [x] 12.8 Implement `FixPlanPanel` and the service exposure table
     - Fix plan steps list advisories cleared, services affected, scope, and removed paths, show the disclaimer, and highlight a step's paths on the graph when selected. The service view is a table ordered as the API returns it.
     - Verify: component tests render a fixture plan, select a step, and assert the highlighted ids.
     - _Requirements: 15.8, 8.2, 8.3_
-  - [~] 12.9 Wire `App.tsx`, serve the bundle from FastAPI, and check the no-fake-metrics rule
+  - [x] 12.9 Wire `App.tsx`, serve the bundle from FastAPI, and check the no-fake-metrics rule
     - Three-column layout (left list and search, centre graph and legend, right `Inspect`, `Paths`, `Fix plan` tabs). In `app.py` mount `frontend/dist` with `StaticFiles` and an `index.html` fallback when the directory exists. Add a test that greps `frontend/src` for numeric literals rendered in JSX outside the API data path.
     - Verify: `npm run build` then `uv run python -m blast_radius serve --store data/demo.rl` and `curl -s localhost:8000/ | grep -q '<div id="root"'` succeeds.
     - _Requirements: 15.1, 15.2, 15.9, 15.10_
-  - [~] 12.10 Push `feat/frontend-core` and open the PR
+  - [x] 12.10 Push `feat/frontend-core` and open the PR
     - Verify: CI green including the new frontend job; PR attaches a screenshot of the graph with a highlighted path.
     - _Requirements: 15.1, 15.2, 19.7_
 
-- [ ] 13. Implement security hardening, logging, upload route, and full CI (1.0 h)
+- [x] 13. Implement security hardening, logging, upload route, and full CI (1.0 h)
   - Branch: `feat/security-ci`. Milestone: Requirement 18 and 19.7 verified in CI.
-  - [~] 13.1 Implement the upload route, CORS, and loopback default
+  - [x] 13.1 Implement the upload route, CORS, and loopback default
     - `POST /api/services/{name}/lockfile?format=npm|pip&filename=` with a raw body: `Content-Length` and streaming byte counter to 5 MiB (413 `file_too_large` before parsing), 403 `read_only` before parsing when started with `--read-only`, service name validated against `^[A-Za-z0-9._-]{1,64}$`, traversal fragments (`..`, leading `/`, `\`, NUL) rejected with 422, content type `application/octet-stream` required, import through `import_lockfile`. CORS allow-list from `BR_CORS_ORIGINS` with the two default origins. Filename values are display-only.
     - Verify: API tests for 413, 403, 422 on a bad name and on `filename=../x`, and a CORS preflight denied for an unlisted origin.
     - _Requirements: 1.8, 18.1, 18.2, 18.3, 18.7_
-  - [~] 13.2 Implement `logging_setup.py` and response hygiene
+  - [x] 13.2 Implement `logging_setup.py` and response hygiene
     - JSON log lines with timestamp, level, event name, and request id (middleware assigns the id), a control-character stripper for every user-supplied logged value, and handlers that never include stack traces, file content, or absolute paths outside the data directory in responses.
     - Verify: a test captures one log line and parses it as JSON with the four fields; an error response body contains none of `Traceback`, `File "`, or the upload body.
     - _Requirements: 18.4, 18.5, 18.6_
   - [ ]* 13.3 Write property test for service name validation
     - **Property 23: Service name validation accepts exactly the specified pattern**
     - **Validates: Requirements 17.4**
-  - [ ]* 13.4 Write property test for path traversal
+  - [x]* 13.4 Write property test for path traversal
     - **Property 24: Path-traversal inputs never reach the file system**
     - **Validates: Requirements 18.1, 18.2**
-  - [ ]* 13.5 Write property test for log sanitization
+  - [x]* 13.5 Write property test for log sanitization
     - **Property 25: Log sanitization removes control characters and keeps everything else**
     - **Validates: Requirements 18.6**
-  - [~] 13.6 Add the injection lint test, secret scan, and complete CI
+  - [x] 13.6 Add the injection lint test, secret scan, and complete CI
     - A test that fails if any file under `db/` passes an f-string, `%`, `.format`, or `+` built string to `execute` (except the `PATH_QUERIES` constants). Add a secret scan step (gitleaks action) and a check that no `.env` or key material is tracked. Confirm `ci.yml` runs backend lint, backend tests, frontend lint, frontend build, and Vitest on push and pull_request and fails on any failure.
     - Verify: `uv run pytest tests/unit/test_no_cypher_concat.py -q` passes; a deliberate local break (reverted) makes it fail; the CI run shows all five steps.
     - _Requirements: 6.7, 18.8, 19.7_
-  - [~] 13.7 Write API unit tests for boundary values and error shape
+  - [x] 13.7 Write API unit tests for boundary values and error shape
     - Boundaries: `max_depth` 0, 1, 12, 13; `limit` 0, 1, 50, 51; `q` length 1, 2, 200, 201; error envelope shape for every code in the design; `read_only` 403; the `/health` response.
     - Verify: `uv run pytest tests/unit -q` passes.
     - _Requirements: 7.6, 11.4, 17.4, 18.5, 19.2_
-  - [~] 13.8 Push `feat/security-ci` and open the PR
+  - [x] 13.8 Push `feat/security-ci` and open the PR
     - Verify: CI green with the secret scan step; PR lists Requirements 1.8, 18.1 to 18.8, 19.7.
     - _Requirements: 18.1, 19.7_
 
-- [ ] 14. Write documentation and the README (0.75 h)
+- [x] 14. Write documentation and the README (0.75 h)
   - Branch: `docs/readme-and-docs`. Milestone: a judge can read, run, and verify every claim.
-  - [~] 14.1 Generate `docs/data-model.md`
+  - [x] 14.1 Generate `docs/data-model.md`
     - `backend/scripts/gen_data_model.py` renders every label, relationship type, property, and constraint from `db/schema.py` constants and the design tables, and appends the `relate info` output of `data/demo.rl`.
     - Verify: `uv run python scripts/gen_data_model.py` rewrites the file without diff on a second run.
     - _Requirements: 6.8_
-  - [~] 14.2 Write `docs/architecture.md`
+  - [x] 14.2 Write `docs/architecture.md`
     - Single writer, thread affinity, the `DbWorker` and Repository_Layer design, findings F1 to F11 in short form, the `via` edge decision, and the approved deviations.
     - Verify: the file mentions "single writer", "DbWorker", and "thread".
     - _Requirements: 14.6_
-  - [~] 14.3 Complete `README.md`
+  - [x] 14.3 Complete `README.md`
     - Follow the hackathon template: Store mode (single `.rl` file) and why, what the graph models, where data lives, setup from a clean Fedora checkout to a running Demo_Mode UI in at most 6 commands with `uv` and Node 22, the statement that no LLM and no paid API is required, the Relate capabilities used with file and function for each (Cypher, uniqueness constraints, full-text search, variable-length paths, single-file persistence), a Limitations section (greedy and not provably minimal, no version-range compatibility check, only snapshot advisories, parent upgrades not inferred), a claims-to-requirement-or-test table, links to `docs/`, and a placeholder line for the demo video link.
     - Verify: a test counts the setup commands in the README code block (at most 6) and checks the required headings.
     - _Requirements: 21.2, 21.3, 21.4, 21.8, 21.9, 21.11_
-  - [~] 14.4 Write `docs/ai-disclosure.md` and finalize `THIRD_PARTY_NOTICES`
+  - [x] 14.4 Write `docs/ai-disclosure.md` and finalize `THIRD_PARTY_NOTICES`
     - Name each AI tool used and the parts of the project it assisted (ask the user for the tool list if it is not known from the session). List every third-party library, dataset, and seed lockfile source with its license, using the manifests.
     - Verify: a smoke test checks that each dependency in `uv.lock` direct dependencies and `frontend/package.json` appears in `THIRD_PARTY_NOTICES`, and that every seed in `data/seeds/manifest.json` is listed.
     - _Requirements: 21.5, 21.6_
-  - [~] 14.5 Write documentation smoke tests
+  - [x] 14.5 Write documentation smoke tests
     - Check that `docs/data-model.md` lists every label and relationship type, the README has all required sections, `LICENSE` is MIT, and `THIRD_PARTY_NOTICES` mentions OSV and CC-BY 4.0.
     - Verify: `uv run pytest tests/integration/test_docs.py -q` passes.
     - _Requirements: 6.8, 21.2, 21.6, 21.7_
-  - [~] 14.6 Push `docs/readme-and-docs` and open the PR
+  - [x] 14.6 Push `docs/readme-and-docs` and open the PR
     - Verify: CI green; PR lists Requirements 6.8, 14.6, 21.2 to 21.9, 21.11.
     - _Requirements: 21.2, 21.11_
 
-- [ ] 15. Prepare the demo script and the submission package (0.75 h)
+- [x] 15. Prepare the demo script and the submission package (0.75 h)
   - Branch: `chore/submission`. Milestone: everything needed to submit, checked by a script.
-  - [~] 15.1 Write `docs/demo-script.md`
+  - [x] 15.1 Write `docs/demo-script.md`
     - A timed script of at most 2 minutes: 0:00 to 0:15 problem and Demo_Mode load (no import), 0:15 to 0:50 search a real advisory id from the Demo_Store and show an exposure path with several services, 0:50 to 1:25 select a path and the inspect panel with provenance, 1:25 to 1:50 Fix plan panel with a step that clears several services and the disclaimer, 1:50 to 2:00 one `relate info -d data/demo.rl` or judge-query shot and the closing line. Include the exact commands, the advisory ids and service names taken from the committed Demo_Store, the narration text, and a re-record checklist.
     - Verify: a test extracts the advisory ids named in the script and checks each exists in `data/demo.rl` and exposes at least one Service.
     - _Requirements: 21.10_
-  - [~] 15.2 Write `docs/submission.md` and `scripts/check_submission.py`
+  - [x] 15.2 Write `docs/submission.md` and `scripts/check_submission.py`
     - Checklist mapped to the Devpost fields and to the Hackathon_Rules (https://relate.devpost.com/rules); deadline 2026-12-12 07:30 IST. The script verifies required files (`README.md`, `LICENSE`, `THIRD_PARTY_NOTICES`, `docs/ai-disclosure.md`, `docs/data-model.md`, `data/seeds/manifest.json`, `data/demo.rl`), `demo.rl` under 100 MB, no secrets, first commit date, and, when `gh` is available, public visibility and both topics; and that the README contains a demo video URL once one is added.
     - Verify: `uv run python scripts/check_submission.py` exits 0 except for the video link, which is reported as pending until the user records and links the video.
     - _Requirements: 21.1, 21.2, 21.5, 21.6, 21.7, 21.10_
-  - [~] 15.3 Write the clean-checkout verification script
+  - [x] 15.3 Write the clean-checkout verification script
     - `scripts/verify_clean_checkout.sh` clones the repository into a temp directory, runs the README setup commands, runs `reseed` with network access disabled where the platform supports it (`unshare -n` fallback to a documented skip), compares the dump with the committed store, runs the backend and frontend test suites, starts `serve` and fetches `/api/services` and `/`.
     - Verify: the script exits 0 on a clean clone of the PR branch.
     - _Requirements: 13.6, 13.7, 21.3_
-  - [~] 15.4 Push `chore/submission`, merge, and tag the release
+  - [x] 15.4 Push `chore/submission`, merge, and tag the release
     - Open the PR, wait for green CI, squash-merge, then `git tag v1.0.0 && git push origin v1.0.0`. After the user records the demo video from `docs/demo-script.md` and supplies the URL, add it to the README in a small `docs:` follow-up PR and rerun `check_submission.py`.
     - Verify: `gh release view v1.0.0` or `git ls-remote --tags origin` shows the tag; `check_submission.py` passes.
     - _Requirements: 21.1, 21.10_
 
-- [~] 16. Final checkpoint - Ensure all tests pass
+- [x] 16. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise. Confirm the Definition of Done in `requirements.md`: full pytest and Vitest suites green locally and in GitHub Actions on `main`, reseed twice gives identical dumps, the Demo_Store answers the documented judge queries, and the repository is public with both topics. Remind the user that the video recording and Devpost form submission are manual steps.
 
 ## Notes
