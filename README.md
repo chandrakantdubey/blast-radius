@@ -1,41 +1,220 @@
 # Blast Radius
 
-Dependency blast-radius analysis on a Relate graph: given a security advisory, see which services are exposed, through which dependency paths, and what to bump to fix it. Requires no LLM and no paid API.
+When a vulnerability is published in a package, Blast Radius shows which of your services
+install it, the exact dependency path from each service to the vulnerable version, and the
+smallest set of upgrades that clears the most exposure across all services. The answers come
+from Cypher on an embedded [Relate](https://relatedb.ai) graph. It needs no LLM and no paid API.
 
-> Skeleton. Sections below are filled in by task 14 (documentation and README).
+![Tracing GHSA-c6wh-w8c3-cv3g (glob) through three services, with one path highlighted](docs/images/advisory-trace.png)
 
-## Store mode
+## Use case
 
-TODO: single `.rl` file Store and the reason for choosing it.
+A team with several services gets a new advisory such as "glob 7.x: ignore pattern bypass". The
+first questions are:
 
-## What the graph models
+1. **Are we exposed, and where?** Which services install an affected version, directly or deep
+   in the tree?
+2. **How does it get in?** Which dependency chain pulls it in, so we know whose code to change?
+3. **What do we fix first?** Which upgrade clears the most advisories across the most services?
 
-TODO: node labels, relationship types, link to `docs/data-model.md`.
+Scanners usually answer the first question with a flat list per repository. The second and third
+questions are graph questions: transitive paths, versions shared across services, and fixes that
+cover many paths at once. That is the part Blast Radius is built for.
 
-## Setup
+**Intended users:** engineers, platform teams and security teams who own more than one service,
+and anyone who needs to explain *why* a service is exposed.
 
-TODO: clean Fedora checkout to a running Demo_Mode UI in at most 6 commands, using `uv` and Node 22.
+### Which relationships matter
 
-## Where data lives
+`Service -USES_VERSION-> PackageVersion -DEPENDS_ON*-> PackageVersion <-AFFECTS- Advisory`.
+A path from a service to an affected version is the exposure and its explanation. A package version
+reached from several services is shared exposure, and one upgrade there removes several paths.
 
-TODO: `data/demo.rl`, `data/osv/`, `data/seeds/`.
+## How it uses Relate
 
-## Relate capabilities used
+- **Mode: single file** (`data/demo.rl`, about 7.5 MB).
+- **Why this mode:** the whole graph is one file you can commit, copy, inspect with
+  `relate info -d data/demo.rl`, and open read-only for a demo. Nothing has to run except the app.
+  An in-memory store would lose the graph on exit, and a directory store adds many files without a
+  benefit for one writer.
+- **What the graph models:** 5 real services (unmodified lockfiles from public projects), 2,900
+  installed package versions, 2,019 packages and 812 real OSV advisories: 5,736 nodes and 12,287
+  relationships. See [docs/data-model.md](docs/data-model.md).
+- **Embedded, in process:** the `relate-db` Python package runs inside the FastAPI process. There
+  is no database server.
 
-TODO: Cypher queries, uniqueness constraints, full-text search, variable-length paths, persistence in a single file, each with file and function.
+| Relate capability | Where it is used |
+|---|---|
+| Cypher with parameters only | every statement in `backend/src/blast_radius/db/cypher.py`; an AST test rejects string-built Cypher (`tests/unit/test_security.py`) |
+| Uniqueness constraints and MERGE (idempotent imports) | `SCHEMA_DDL` in `db/cypher.py`, `Repository.import_lockfile` / `import_advisory` in `db/repo.py` |
+| `shortestPath` with a relationship predicate | `EXPOSURE_FOR_ADVISORY` and `SERVICE_EXPOSURES` (Q-R1, Q-R3) in `db/cypher.py` |
+| Bounded variable-length paths with a cycle filter | `PATH_QUERIES` (Q-R2) in `db/cypher.py`, `Repository.all_paths` |
+| Full-text index and `SEARCH` with BM25 score | `advisory_ft`, `package_ft`, `SEARCH_ADVISORIES` / `SEARCH_PACKAGES`, `Repository.search` |
+| Transactions with rollback | `DbWorker` in `db/worker.py` (one transaction per import) |
+| Statement timeouts | `DbWorker` (5 s reads, 120 s writes) mapped to HTTP 503 |
+| Single-file persistence, crash recovery, read-only open | `data/demo.rl`; `serve --read-only`; `kill -9` test in `tests/integration/test_store_durability.py` |
+| `relate` CLI for inspection | [docs/judge-queries.md](docs/judge-queries.md), checked by `tests/integration/test_judge_queries.py` |
+
+## Setup and run
+
+Prerequisites: Linux or macOS, [uv](https://docs.astral.sh/uv/) (it installs Python 3.12),
+Node.js 22 with npm, and git. Tested on Fedora (x86-64, 8 GB RAM, no GPU).
+
+```bash
+git clone https://github.com/chandrakantdubey/blast-radius.git && cd blast-radius
+cd backend && uv sync --frozen && cd ..
+cd frontend && npm ci && npm run build && cd ..
+cd backend && uv run python -m blast_radius serve --store ../data/demo.rl --read-only
+```
+
+Open <http://127.0.0.1:8000>. The demo store is already loaded, so no import step is needed.
+
+**A first result:** type `glob` in the search box, press Enter and pick `GHSA-c6wh-w8c3-cv3g`. The
+graph shows the three services it reaches. Open **Paths** and click a path to highlight it. Then
+open **Fix plan** and click a step to see which paths that upgrade removes. Click a service on the
+left for its exposures, most severe first.
+
+`--read-only` leaves the committed file unchanged (uploads return 403). To import your own
+lockfiles, serve a copy instead:
+
+```bash
+cp ../data/demo.rl /tmp/mine.rl
+uv run python -m blast_radius serve --store /tmp/mine.rl
+curl -X POST -H 'Content-Type: application/octet-stream' --data-binary @package-lock.json \
+  "http://127.0.0.1:8000/api/services/my-api/lockfile?format=npm&filename=package-lock.json"
+```
+
+`format` is `npm` (`package-lock.json` v2/v3) or `pip` (pinned `requirements.txt`). The new
+service appears in the UI after a reload.
+
+### Rebuild the store from source data
+
+```bash
+cd backend
+uv run python -m blast_radius reseed --store ../data/demo.rl   # offline, about 12 s
+```
+
+`reseed` imports the OSV snapshot and the seed lockfiles with a fixed timestamp. Two rebuilds give
+the same canonical dump (tested). `reset --store <file>` creates an empty, initialized store.
+
+### Configuration
+
+Optional environment variables are listed in [.env.example](.env.example): `BR_STORE`,
+`BR_CORS_ORIGINS`, `BR_READ_ONLY`, `BR_LOG_LEVEL`, `BR_STATIC_DIR`. No keys or secrets are needed.
+
+## Where the data lives
+
+| Path | What it is |
+|---|---|
+| `data/demo.rl` | The persistent Relate store (single file). Open it with `relate info -d data/demo.rl` or the queries in [docs/judge-queries.md](docs/judge-queries.md). Stop the server first; Relate allows one writer per store. |
+| `data/osv/` | 812 OSV advisory records (npm and PyPI), fetched from `api.osv.dev` on 2026-12-11 for the exact versions in the seeds. Provenance and sha256 per file in `data/osv/manifest.json`. |
+| `data/seeds/` | 5 unmodified lockfiles from public projects (OWASP NodeGoat, Mozilla pdf.js, Apache CouchDB Fauxton, PyPI Warehouse, DefectDojo) with commit sha, license and sha256 in `data/seeds/manifest.json`. |
+
+All data is real public data. The services are open-source projects at older releases, chosen
+so the demo has exposure to show. These are historical snapshots, not the projects' current state.
+
+## API
+
+| Method and path | Returns |
+|---|---|
+| `GET /api/advisories/{id}/exposure?paths=shortest\|all&max_depth=1..12&max_paths_per_service=1..20` | Exposed services, shortest path each (plus extra paths), fixed versions |
+| `GET /api/packages/{ecosystem}/{name}/exposure` | The same for every advisory on a package |
+| `GET /api/services`, `GET /api/services/{name}/exposures` | Services with provenance; one service's exposures ordered by severity, path length, advisory |
+| `GET /api/fix-plan[?service=]` | Greedy upgrade plan with per-step services, removed paths and cleared advisories |
+| `GET /api/search?q=&limit=1..50` | Full-text hits over advisories and packages |
+| `POST /api/services/{name}/lockfile?format=npm\|pip` | Import or replace a service's lockfile (raw body, at most 5 MiB) |
+| `GET /api/health`, `GET /api/stats` | Version, store name, read-only flag; node and relationship counts |
+
+Errors always have the shape `{"error": {"code", "message", "details"}}`.
+
+## Architecture
+
+One process: FastAPI serves the API and the built React UI. All database access goes through
+`Repository` (`db/repo.py`), which hands jobs to one `DbWorker` thread that owns the Relate
+connection, because Relate allows one writer per store and binds a connection to its thread.
+Details and the Relate findings that shaped the design: [docs/architecture.md](docs/architecture.md).
+
+Frontend: React 18, TypeScript, Vite, TanStack Query, Cytoscape.js with the dagre layout. Graphs
+above 300 elements collapse to the shortest path per service; the full list stays in **Paths**.
+
+## Performance
+
+Measured on the development laptop (Intel i5-10210U, 8 GB RAM, Fedora, relate-db 1.6.0):
+
+- Exposure query on the largest seed lockfile (pdf.js, 1,331 versions, depth 9): p95 0.111 s
+  ([docs/benchmark-gate.md](docs/benchmark-gate.md), `backend/scripts/gate_exposure.py`).
+- On the full demo store, `tests/integration/test_demo_store.py` asserts exposure p95 under 1 s and
+  fix plan p95 under 2 s over 30 runs. The slowest advisory (`GHSA-c6wh-w8c3-cv3g`, 15 rows) takes
+  about 0.02 s after an `EXISTS` pre-filter; it took 3.1 s without it.
+- `reseed` of the full store: about 12 s.
+
+## Testing
+
+```bash
+cd backend && uv run ruff check && uv run pytest -q          # 325 tests, real Relate, about 2 min
+cd frontend && npm run lint && npm run test -- --run         # Vitest unit and component tests
+cd frontend && npm run build && npx playwright test          # end-to-end on a copy of data/demo.rl
+```
+
+CI (`.github/workflows/ci.yml`) runs all of these, plus a gitleaks secret scan, on every push and
+pull request. Integration tests use the real Relate engine; nothing mocks the database.
+
+## Security
+
+- Bound to `127.0.0.1` by default. There is **no authentication**: do not expose it on a network.
+- All Cypher is constant text with `$parameters`. Depth bounds select one of 13 prebuilt statements.
+- Uploads: 5 MiB cap checked before parsing, `application/octet-stream` only, service names match
+  `^[A-Za-z0-9._-]{1,64}$`, and file names are display-only and reject `..`, `/`, `\` and NUL.
+- `--read-only` rejects writes with 403 before they reach the database.
+- CORS allow-list from `BR_CORS_ORIGINS`. JSON logs with request ids and control characters
+  stripped. Error responses never contain stack traces, paths or uploaded content.
+- Lockfiles and OSV records are parsed as data and never executed.
 
 ## Limitations
 
-TODO: the Fix_Plan is greedy and not provably minimal, does not check version-range compatibility, and covers only advisories in the OSV snapshot.
+- The fix plan is **greedy and not provably minimal**. It bumps the affected package itself, as a
+  direct upgrade or a pin/override for transitive packages. It does **not** check that the target
+  version satisfies the ranges your manifests declare, and it does not infer which parent upgrade
+  would drop a vulnerable child.
+- Only advisories in the committed OSV snapshot are known. Nothing is fetched at run time.
+- Exposure means "the affected version is installed". It does not check whether vulnerable code is
+  reachable or called.
+- Supported inputs: npm `package-lock.json` v2/v3 and pinned `requirements.txt`. Cargo, uv and
+  poetry lockfiles are not implemented.
+- One writer per store: stop the server before opening `data/demo.rl` writable with another tool.
+- The UI has no import form; uploads use the API (see Setup).
 
 ## Demo video
 
-TODO: link to the demo video (2 minutes or less).
+Demo video (2 minutes): _link to be added before submission_. Script: [docs/demo-script.md](docs/demo-script.md).
 
 ## Claims and verification
 
-TODO: map each product claim to the requirement or test that verifies it.
+| Claim | Verified by |
+|---|---|
+| Exposure paths follow only the service's own lockfile edges | `tests/integration/test_exposure_query.py`, `test_exposure_semantics.py` |
+| Cycles terminate; paths are acyclic and bounded | `tests/integration/test_read_queries.py`, `test_exposure_semantics.py` |
+| Imports are idempotent; a changed lockfile replaces only that service | `tests/integration/test_import_lockfile.py`, `test_import_advisory.py` |
+| Version ranges follow SemVer 2.0.0 and PEP 440 | `tests/unit/test_evaluator_cases.py` (101 spec-derived cases), `test_ranges.py` |
+| Fix plan output is deterministic and clears what it claims | `tests/unit/test_fixplan.py`, `tests/integration/test_fixplan_api.py` |
+| The store survives `kill -9`; a second writer is refused | `tests/integration/test_store_durability.py` |
+| `reseed` is offline and reproducible; demo store sizes and latency targets | `tests/integration/test_demo_store.py` |
+| Judge queries in the docs return the recorded output | `tests/integration/test_judge_queries.py` |
+| The UI workflow works end to end on the demo store | `frontend/e2e/smoke.spec.ts` |
+| Upload limits, traversal checks, CORS, error hygiene | `tests/unit/test_security.py` |
+
+## Documentation
+
+- [docs/data-model.md](docs/data-model.md): labels, relationships, constraints, counts
+- [docs/architecture.md](docs/architecture.md): process model, Relate findings, decisions
+- [docs/judge-queries.md](docs/judge-queries.md): Cypher to run against the store yourself
+- [docs/benchmark-gate.md](docs/benchmark-gate.md): the early performance gate
+- [docs/ai-disclosure.md](docs/ai-disclosure.md): AI tools used during development
+- [docs/demo-script.md](docs/demo-script.md), [docs/submission.md](docs/submission.md)
+- `.kiro/specs/core-product/`: requirements, design and task plan this was built from
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party notices: [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+MIT, see [LICENSE](LICENSE). Third-party libraries, the OSV data (CC-BY 4.0 for GitHub and PyPI
+advisories) and seed lockfiles: [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). Relate is Apache-2.0
+and a Neo4j project; this project is not endorsed by Neo4j.
