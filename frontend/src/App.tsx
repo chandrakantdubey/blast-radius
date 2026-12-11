@@ -6,6 +6,7 @@ import { GraphView } from "./components/GraphView";
 import { Legend } from "./components/Legend";
 import { FixPlanPanel, InspectPanel, PathList, ServiceTable } from "./components/Panels";
 import { ImportForm } from "./components/ImportForm";
+import { Overview } from "./components/Overview";
 import { CompareView, SharedExposureView } from "./components/Overlap";
 import { AdvisoryList, SearchBox, ServiceList } from "./components/Sidebar";
 import { SeverityBadge } from "./components/SeverityBadge";
@@ -119,13 +120,21 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">
+        <button
+          type="button"
+          className="brand"
+          onClick={() => {
+            setSelection(null);
+            setTab("fixplan");
+          }}
+          aria-label="Blast Radius, back to overview"
+        >
           <span className="logo" aria-hidden="true" />
           <div>
             <h1>Blast Radius</h1>
             <p>Which services a vulnerable package reaches, by which path, and what to upgrade first.</p>
           </div>
-        </div>
+        </button>
         <div className="storeinfo" aria-label="Store">
           {health.data && (
             <span>
@@ -181,15 +190,7 @@ export default function App() {
         </aside>
 
         <section className="centre" aria-label="Graph">
-          {!selection && (
-            <Empty>
-              <strong>Start with a question.</strong>
-              <span>Pick an advisory to see every service it reaches and the dependency path.</span>
-              <span>Pick a service to see its exposures, most severe first.</span>
-              <span>Pick a fix step on the right to see which paths that upgrade removes.</span>
-              <span>Open Shared exposure to see the advisories that reach several services at once.</span>
-            </Empty>
-          )}
+          {!selection && <Overview onSelect={select} />}
 
           {selection?.kind === "shared" && (
             <SharedExposureView

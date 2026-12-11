@@ -62,7 +62,7 @@ export const api = {
     get<PackageExposureResponse>(`/api/packages/${enc(ecosystem)}/${name.split("/").map(enc).join("/")}/exposure`),
   search: (q: string) => get<SearchResponse>(`/api/search?q=${enc(q)}&limit=20`),
   sharedExposure: (minServices: number) =>
-    get<SharedExposureResponse>(`/api/shared-exposure?min_services=${minServices}&limit=200`),
+    get<SharedExposureResponse>(`/api/shared-exposure?min_services=${minServices}&limit=500`),
   compare: (a: string, b: string) => get<ComparisonResponse>(`/api/compare?a=${enc(a)}&b=${enc(b)}`),
   importLockfile: (service: string, format: LockFormat, fileName: string, body: ArrayBuffer) =>
     get<ImportResult>(`/api/services/${enc(service)}/lockfile?format=${format}&filename=${enc(fileName)}`, {
