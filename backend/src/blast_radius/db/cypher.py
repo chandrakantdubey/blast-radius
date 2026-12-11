@@ -199,3 +199,7 @@ LIST_ADVISORIES = (  # Q-R6
     f"MATCH (a:Advisory) RETURN {_ADVISORY_COLUMNS} ORDER BY id SKIP $offset LIMIT $lim"
 )
 GET_ADVISORY = f"MATCH (a:Advisory {{id:$id}}) RETURN {_ADVISORY_COLUMNS}"  # Q-R6
+ADVISORY_FIXED_VERSIONS = (  # Q-R4: fixed versions per affected Package of one Advisory
+    "MATCH (a:Advisory {id:$id})-[ap:AFFECTS]->(p:Package) "
+    "RETURN p.ecosystem AS eco, p.name AS name, ap.fixed AS fixed ORDER BY eco, name"
+)

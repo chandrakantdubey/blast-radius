@@ -14,6 +14,7 @@ import relate
 from blast_radius.db.cypher import (
     ADVISORIES_FOR_PACKAGE,
     ADVISORIES_FOR_PACKAGES,
+    ADVISORY_FIXED_VERSIONS,
     COUNT_NODES,
     COUNT_RELATIONSHIPS,
     DELETE_ADVISORY_AFFECTS,
@@ -408,6 +409,9 @@ class Repository:
                 [{"field": "q", "message": "malformed full-text query"}],
             ) from exc
 
+    async def advisory_fixed_versions(self, advisory_id: str) -> list[dict[str, Any]]:
+        """Q-R4: ``eco``, ``name`` and ``fixed`` of every Package the Advisory affects."""
+        return await self._rows(ADVISORY_FIXED_VERSIONS, {"id": advisory_id})
 
     async def _rows(
         self, statement: str, params: dict[str, Any], *, timeout: float | None = None
