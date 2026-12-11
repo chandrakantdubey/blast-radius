@@ -98,7 +98,11 @@ export function ImportForm({ readOnly, onImported }: { readOnly: boolean; onImpo
         <p className="ok" role="status">
           {mutation.data.unchanged
             ? `${mutation.data.service} is unchanged (same file).`
-            : `Imported ${mutation.data.service}: ${mutation.data.package_versions} versions, ${mutation.data.advisory_matches} advisory matches.`}
+            : `Imported ${mutation.data.service}: ${mutation.data.package_versions_created} package versions created (${mutation.data.package_versions} in the file), ${mutation.data.advisory_matches} advisory matches.`}
+          <br />
+          <span className="mono small" title={mutation.data.sha256}>
+            sha256 {mutation.data.sha256.slice(0, 16)}…
+          </span>
         </p>
       )}
     </form>

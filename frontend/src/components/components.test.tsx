@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { ApiError } from "../api/client";
 import type { FixPlanResponse, ServiceInfo } from "../api/types";
 import { pathsFromAdvisory, pathsFromFixStep } from "../App";
+import { NO_FILTERS } from "../lib/filters";
 import { FixPlanPanel, InspectPanel, PathList } from "./Panels";
 import { ServiceList } from "./Sidebar";
 import { Empty, ErrorView, Loading } from "./StateViews";
@@ -210,7 +211,7 @@ describe("Overlap views", () => {
       ),
     );
     const onSelect = vi.fn();
-    render(withQuery(<SharedExposureView onSelectAdvisory={onSelect} />));
+    render(withQuery(<SharedExposureView filters={NO_FILTERS} onFiltersChange={() => {}} onSelectAdvisory={onSelect} />));
     const link = await screen.findByRole("button", { name: "ADV-9" });
     expect(screen.getByText("(3 hops)")).toBeInTheDocument();
     fireEvent.click(link);

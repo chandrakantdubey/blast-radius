@@ -74,13 +74,16 @@ export function buildGraph(paths: TaggedPath[]): GraphModel {
       const isLast = i === ns.length - 1;
       const existing = nodes.get(id);
       if (existing) {
-        if (isLast && (tp.advisoryId || tp.affectedEnd)) existing.affected = true;
+        if (isLast && (tp.advisoryId || tp.affectedEnd) && !existing.affected) {
+          existing.affected = true;
+          existing.label = `${existing.label} (affected)`;
+        }
         return;
       }
       nodes.set(id, {
         id,
         kind: n.label === "Service" ? "service" : "package",
-        label: n.label === "Service" ? n.name : `${n.name}@${n.version ?? "?"}`,
+        label: n.label === "Service" ? n.name : `${n.name}@${n.version ?? "?"}${isLast && (tp.advisoryId || tp.affectedEnd) ? " (affected)" : ""}`,
         affected: isLast && Boolean(tp.advisoryId || tp.affectedEnd),
         props:
           n.label === "Service"
@@ -100,7 +103,7 @@ export function buildGraph(paths: TaggedPath[]): GraphModel {
         nodes.set(adv, {
           id: adv,
           kind: "advisory",
-          label: tp.advisoryId,
+          label: `${tp.advisoryId} · ${tp.severity ?? "UNKNOWN"}`,
           affected: false,
           severity: tp.severity,
           props: { id: tp.advisoryId, severity: tp.severity ?? "UNKNOWN" },

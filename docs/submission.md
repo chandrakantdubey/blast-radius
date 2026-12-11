@@ -73,7 +73,7 @@ read-only for the demo, and survives `kill -9`. Judges get the whole graph with 
 ### Accomplishments
 
 - Real data end to end: 6 public lockfiles in three ecosystems and 934 OSV records, reproducible offline.
-- 348 backend tests on the real engine, including property tests; Vitest;, and a Playwright run of the judge workflow in CI.
+- 368 backend tests on the real engine, including property tests for all 28 design properties; Vitest; six Playwright tests;, and a Playwright run of the judge workflow in CI.
 
 ### What we learned
 

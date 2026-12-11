@@ -82,7 +82,7 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
     - `run(fn)` bridging `asyncio.wrap_future`, `ensure_schema`, `counts`, `dump`, `reset_store_contents`, `close`. Cypher text is taken only from `db/cypher.py`; every value is a bound parameter.
     - Verify: an async integration test creates a file store in `tmp_path`, calls `ensure_schema` and `counts`, and gets zero nodes.
     - _Requirements: 6.7, 14.2, 14.3_
-  - [ ]* 2.4 Write property test for the database worker
+  - [x]* 2.4 Write property test for the database worker
     - **Property 26: The database worker serializes access and survives failures**
     - **Validates: Requirements 14.1, 14.5**
   - [x] 2.5 Write integration tests for schema, durability, locking, and read-only mode (real Relate, no mocks)
@@ -105,7 +105,7 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
     - Line continuation, comment and marker stripping, `--hash` removal, PEP 503 normalization, the pin regex from the design, rejection of any other non-blank line with `line N`, and rejection of duplicate pins with different versions.
     - Verify: a unit test parses a fixture with extras, markers, and hashes; a fixture with `-r other.txt` raises `ParseError` at the correct line.
     - _Requirements: 1.2, 1.3, 1.7_
-  - [ ]* 3.3 Write property test for npm parsing
+  - [x]* 3.3 Write property test for npm parsing
     - **Property 1: npm lockfile parsing is faithful**
     - **Validates: Requirements 1.1, 1.3, 1.9**
   - [x]* 3.4 Write property test for requirements.txt round trip
@@ -115,7 +115,7 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
     - Compute sha256 of the bytes, parse before opening a transaction, then run one write job: sha256 shortcut (`unchanged=True`) unless `force`, delete by `via` (Q-I1), upsert Service with provenance (Q-I2), batches of 500 for Q-I3, Q-I4, Q-I5, orphan cleanup (Q-I6), commit; any exception rolls back.
     - Verify: an integration test imports a fixture twice (with and without `force`) and counts are unchanged; importing a changed file replaces the edges of that Service only.
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 6.4_
-  - [ ]* 3.6 Write property test for invalid lockfiles
+  - [x]* 3.6 Write property test for invalid lockfiles
     - **Property 3: Invalid lockfiles are rejected with a location and write nothing**
     - **Validates: Requirements 1.7**
   - [x] 3.7 Write parser fixture tests and import integration tests
@@ -165,7 +165,7 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
   - [x]* 6.4 Write property test for SemVer evaluation against an oracle
     - **Property 6: SemVer range evaluation agrees with an independent oracle**
     - **Validates: Requirements 4.4, 4.8, 5.1**
-  - [ ]* 6.5 Write property test for PEP 440 evaluation against an oracle
+  - [x]* 6.5 Write property test for PEP 440 evaluation against an oracle
     - **Property 7: PEP 440 range evaluation agrees with an independent oracle**
     - **Validates: Requirements 4.5, 4.8**
   - [x] 6.6 Write the evaluator case table
@@ -194,19 +194,19 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
     - `uv run python -m blast_radius import-advisories --store <file> --dir data/osv` prints a report: imported, skipped with field, unmatched.
     - Verify: running it twice on a scratch store prints identical counts and `counts()` is unchanged on the second run.
     - _Requirements: 4.2, 4.7, 4.9_
-  - [ ]* 7.5 Write property test for stored range round trip
+  - [x]* 7.5 Write property test for stored range round trip
     - **Property 8: Normalized ranges survive storage**
     - **Validates: Requirements 4.3**
-  - [ ]* 7.6 Write property test for matching
+  - [x]* 7.6 Write property test for matching
     - **Property 9: Advisory matching is complete and exact**
     - **Validates: Requirements 4.6, 4.8, 4.9**
-  - [ ]* 7.7 Write property test for OSV validation
+  - [x]* 7.7 Write property test for OSV validation
     - **Property 10: OSV validation skips bad files and keeps good ones**
     - **Validates: Requirements 4.2, 4.7**
-  - [ ]* 7.8 Write property test for idempotent imports
+  - [x]* 7.8 Write property test for idempotent imports
     - **Property 4: Imports are idempotent**
     - **Validates: Requirements 1.5, 2.3, 4.9, 6.4**
-  - [ ]* 7.9 Write property test for replace semantics
+  - [x]* 7.9 Write property test for replace semantics
     - **Property 5: Re-importing a changed lockfile equals a fresh import**
     - **Validates: Requirements 1.6**
   - [x] 7.10 Check seed coverage and write OSV notices
@@ -245,16 +245,16 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
     - A small hand-built graph with known answers, covering a cycle (terminates, acyclic paths), different resolutions of one package per service (no invented paths), `paths=all` bounds, scoped npm names with `/`, package exposure over several advisories, and the 503 `query_timeout` mapping. Required by Requirement 19.4.
     - Verify: `uv run pytest tests/integration -q` passes.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.8, 8.1, 8.5, 11.1, 19.3, 19.4_
-  - [ ]* 8.7 Write property test for exposure against a graph-search oracle
+  - [x]* 8.7 Write property test for exposure against a graph-search oracle
     - **Property 11: Exposure equals a graph-search oracle**
     - **Validates: Requirements 7.1, 7.3, 8.1**
-  - [ ]* 8.8 Write property test for acyclic bounded paths
+  - [x]* 8.8 Write property test for acyclic bounded paths
     - **Property 12: Returned paths are acyclic and within bounds**
     - **Validates: Requirements 7.2, 7.4, 7.8**
-  - [ ]* 8.9 Write property test for service view ordering
+  - [x]* 8.9 Write property test for service view ordering
     - **Property 13: Service view ordering**
     - **Validates: Requirements 8.2**
-  - [ ]* 8.10 Write property test for search robustness
+  - [x]* 8.10 Write property test for search robustness
     - **Property 20: Search never fails with a server error and orders by score**
     - **Validates: Requirements 11.1, 11.2, 11.5**
   - [x] 8.11 Push `feat/exposure-api` and open the PR
@@ -271,10 +271,10 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
     - `GET /api/fix-plan?service=&max_depth=` using Q-R3 atoms; 404 `service_not_found`; single-service mode; response serialized by the canonical function.
     - Verify: API test returns the same bytes on two calls and a 404 for an unknown service.
     - _Requirements: 9.1, 9.7, 9.8_
-  - [ ]* 9.3 Write property test for the greedy choice
+  - [x]* 9.3 Write property test for the greedy choice
     - **Property 14: Greedy choice is maximal with deterministic tie-break**
     - **Validates: Requirements 9.1**
-  - [ ]* 9.4 Write property test for the target version
+  - [x]* 9.4 Write property test for the target version
     - **Property 15: Target version is the lowest fixed version outside every claimed range**
     - **Validates: Requirements 9.2**
   - [x]* 9.5 Write property test for plan accounting
@@ -286,7 +286,7 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
   - [x]* 9.7 Write property test for determinism
     - **Property 18: Fix plan output is deterministic**
     - **Validates: Requirements 9.7**
-  - [ ]* 9.8 Write property test for single-service plans
+  - [x]* 9.8 Write property test for single-service plans
     - **Property 19: A single-service plan equals the plan over that service's atoms**
     - **Validates: Requirements 9.8**
   - [x] 9.9 Write unit and integration tests for the planner and endpoint
@@ -336,7 +336,7 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
     - Examples for element de-duplication, collapse threshold at 300 and 301, path highlight sets, and a fix-step highlight. Required by Requirement 19.8.
     - Verify: `npm run test -- --run` passes.
     - _Requirements: 15.3, 15.7, 15.8, 19.8_
-  - [ ]* 12.4 Write property test for collapse
+  - [x]* 12.4 Write property test for collapse
     - **Property 21: Frontend collapse keeps one shortest path per service above 300 elements**
     - **Validates: Requirements 15.7**
   - [x] 12.5 Implement the shell components
@@ -529,3 +529,8 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
   - [x] 17.4 `GET /api/compare` and the Compare services view
     - _Requirements: 12.1, 12.2, 12.3_
   - [x] 17.5 Property tests for Properties 2, 6, 16, 17, 18, 23
+- [x] 18. Finish the remaining P1 work
+  - [x] 18.1 Requirement 16: severity/ecosystem/scope filters, text labels for colour, keyboard node list, contrast test, 360 px check
+  - [x] 18.2 Requirement 17.2: import result shows versions created, advisory matches and sha256
+  - [x] 18.3 Requirement 20: `backend/scripts/benchmark.py` and `docs/benchmark.md`, reproducibility test
+  - [x] 18.4 Remaining property tests (Properties 1, 3 to 5, 7 to 15, 19 to 22, 26 to 28); Property 5 found orphan Package nodes after a lockfile replace, fixed with Q-I6b

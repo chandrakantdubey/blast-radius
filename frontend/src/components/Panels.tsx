@@ -1,4 +1,6 @@
 import type { FixPlanResponse, ServiceExposureResponse } from "../api/types";
+import { type Filters, applyFilters } from "../lib/filters";
+import { FilterBar } from "./FilterBar";
 import type { GraphNode, TaggedPath } from "../lib/graph";
 import { pathText } from "../lib/graph";
 import { Empty } from "./StateViews";
@@ -48,10 +50,34 @@ export function PathList({ paths, selected, onSelect, collapsed }: PathListProps
 interface InspectProps {
   node: GraphNode | null;
   provenance?: Record<string, string>;
+  /** Nodes in the graph, offered as a keyboard-accessible list when nothing is selected (Req 16.2). */
+  nodes?: GraphNode[];
+  onSelectNode?: (id: string) => void;
 }
 
-export function InspectPanel({ node, provenance }: InspectProps) {
-  if (!node) return <Empty>Select a node in the graph to see its properties.</Empty>;
+const KIND_LABEL = { service: "Service", package: "PackageVersion", advisory: "Advisory" } as const;
+
+export function InspectPanel({ node, provenance, nodes = [], onSelectNode }: InspectProps) {
+  if (!node) {
+    if (nodes.length === 0 || !onSelectNode) return <Empty>Select a node in the graph to see its properties.</Empty>;
+    return (
+      <div>
+        <p className="muted small">Select a node in the graph, or pick one from this list.</p>
+        <ul className="list" aria-label="Nodes in the graph">
+          {nodes.map((n) => (
+            <li key={n.id}>
+              <button type="button" className="row" onClick={() => onSelectNode(n.id)}>
+                <span className="row-main">
+                  <span className="row-title">{n.label}</span>
+                  <span className="row-sub">{KIND_LABEL[n.kind]}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
   const rows = { ...node.props, ...(provenance ?? {}) };
   return (
     <div className="inspect">
@@ -123,12 +149,17 @@ export function FixPlanPanel({ plan, selectedRank, onSelect }: FixPlanProps) {
 
 interface ServiceTableProps {
   data: ServiceExposureResponse;
+  filters: Filters;
+  onFiltersChange: (f: Filters) => void;
   onSelectAdvisory: (id: string) => void;
 }
 
-export function ServiceTable({ data, onSelectAdvisory }: ServiceTableProps) {
+export function ServiceTable({ data, filters, onFiltersChange, onSelectAdvisory }: ServiceTableProps) {
   if (data.entries.length === 0) return <Empty>{data.service} has no known exposure in the loaded advisories.</Empty>;
+  const entries = applyFilters(data.entries, filters, (e) => ({ severity: e.severity, ecosystem: e.affected.ecosystem, scope: e.scope }));
   return (
+    <>
+    <FilterBar value={filters} onChange={onFiltersChange} shown={entries.length} total={data.entries.length} />
     <div className="table-wrap">
       <table className="table">
         <caption className="sr-only">Exposures of {data.service}, most severe first</caption>
@@ -142,7 +173,7 @@ export function ServiceTable({ data, onSelectAdvisory }: ServiceTableProps) {
           </tr>
         </thead>
         <tbody>
-          {data.entries.map((e) => (
+          {entries.map((e) => (
             <tr key={`${e.advisory_id}:${e.affected.name}@${e.affected.version}`}>
               <td>
                 <SeverityBadge severity={e.severity} />
@@ -166,5 +197,6 @@ export function ServiceTable({ data, onSelectAdvisory }: ServiceTableProps) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }

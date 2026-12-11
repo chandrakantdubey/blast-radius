@@ -1,13 +1,32 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
-import type { AffectedVersion } from "../api/types";
+import type { AffectedVersion, SharedExposureEntry } from "../api/types";
+import { type Filters, isActive, matches } from "../lib/filters";
+import { FilterBar } from "./FilterBar";
 import { Empty, ErrorView, Loading } from "./StateViews";
 import { SeverityBadge } from "./SeverityBadge";
 
 const pv = (p: AffectedVersion) => `${p.name}@${p.version}`;
 
-export function SharedExposureView({ onSelectAdvisory }: { onSelectAdvisory: (id: string) => void }) {
+/** Keeps the services of an entry that match ecosystem/scope; drops entries left empty or of another severity. */
+export function filterShared(entries: SharedExposureEntry[], f: Filters): SharedExposureEntry[] {
+  if (!isActive(f)) return entries;
+  return entries.flatMap((e) => {
+    const services = e.services.filter((s) =>
+      matches({ severity: e.severity, ecosystem: s.package.ecosystem, scope: s.path_length === 1 ? "direct" : "transitive" }, f),
+    );
+    return services.length ? [{ ...e, services, service_count: services.length }] : [];
+  });
+}
+
+interface SharedProps {
+  filters: Filters;
+  onFiltersChange: (f: Filters) => void;
+  onSelectAdvisory: (id: string) => void;
+}
+
+export function SharedExposureView({ filters, onFiltersChange, onSelectAdvisory }: SharedProps) {
   const [minServices, setMinServices] = useState(2);
   const q = useQuery({ queryKey: ["shared", minServices], queryFn: () => api.sharedExposure(minServices) });
   return (
@@ -33,6 +52,9 @@ export function SharedExposureView({ onSelectAdvisory }: { onSelectAdvisory: (id
       {q.isError && <ErrorView error={q.error} onRetry={() => q.refetch()} />}
       {q.data && q.data.entries.length === 0 && <Empty>No advisory reaches {minServices} or more services.</Empty>}
       {q.data && q.data.entries.length > 0 && (
+        <FilterBar value={filters} onChange={onFiltersChange} shown={filterShared(q.data.entries, filters).length} total={q.data.entries.length} />
+      )}
+      {q.data && q.data.entries.length > 0 && (
         <div className="table-wrap">
           <table className="table">
             <caption className="sr-only">Advisories by number of exposed services</caption>
@@ -45,7 +67,7 @@ export function SharedExposureView({ onSelectAdvisory }: { onSelectAdvisory: (id
               </tr>
             </thead>
             <tbody>
-              {q.data.entries.map((e) => (
+              {filterShared(q.data.entries, filters).map((e) => (
                 <tr key={e.advisory_id}>
                   <td className="num">{e.service_count}</td>
                   <td>

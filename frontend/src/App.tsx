@@ -10,6 +10,8 @@ import { CompareView, SharedExposureView } from "./components/Overlap";
 import { AdvisoryList, SearchBox, ServiceList } from "./components/Sidebar";
 import { SeverityBadge } from "./components/SeverityBadge";
 import { Empty, ErrorView, Loading } from "./components/StateViews";
+import { FilterBar } from "./components/FilterBar";
+import { type Filters, NO_FILTERS, applyFilters } from "./lib/filters";
 import { buildGraph, collapsePaths, pathElementIds, type TaggedPath } from "./lib/graph";
 import type { Selection } from "./selection";
 
@@ -25,6 +27,11 @@ export function pathsFromAdvisory(r: AdvisoryExposureResponse): TaggedPath[] {
   return out;
 }
 
+export function pathFacets(p: TaggedPath) {
+  const last = p.path.nodes[p.path.nodes.length - 1];
+  return { severity: p.severity, ecosystem: last?.ecosystem ?? "", scope: p.path.length === 1 ? ("direct" as const) : ("transitive" as const) };
+}
+
 export function pathsFromFixStep(plan: FixPlanResponse, rank: number): TaggedPath[] {
   const step = plan.steps.find((s) => s.rank === rank);
   if (!step) return [];
@@ -36,6 +43,11 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("fixplan");
   const [pathIndex, setPathIndex] = useState<number | null>(null);
   const [nodeIdSel, setNodeIdSel] = useState<string | null>(null);
+  const [filters, setFiltersRaw] = useState<Filters>(NO_FILTERS);
+  const setFilters = (f: Filters) => {
+    setFiltersRaw(f);
+    setPathIndex(null);
+  };
 
   const select = (s: Selection) => {
     setSelection(s);
@@ -78,13 +90,14 @@ export default function App() {
     return [];
   }, [selection, advisory.data, pkg.data, plan.data]);
 
-  const { paths: drawn, collapsed } = useMemo(() => collapsePaths(allPaths), [allPaths]);
+  const visiblePaths = useMemo(() => applyFilters(allPaths, filters, pathFacets) as TaggedPath[], [allPaths, filters]);
+  const { paths: drawn, collapsed } = useMemo(() => collapsePaths(visiblePaths), [visiblePaths]);
   const model = useMemo(() => buildGraph(drawn), [drawn]);
 
   const highlight = useMemo(() => {
-    if (pathIndex === null || !allPaths[pathIndex]) return null;
-    return pathElementIds(allPaths[pathIndex]);
-  }, [pathIndex, allPaths]);
+    if (pathIndex === null || !visiblePaths[pathIndex]) return null;
+    return pathElementIds(visiblePaths[pathIndex]);
+  }, [pathIndex, visiblePaths]);
 
   const selectedNode = model.nodes.find((n) => n.id === nodeIdSel) ?? null;
   const provenance = useMemo((): Record<string, string> | undefined => {
@@ -179,7 +192,11 @@ export default function App() {
           )}
 
           {selection?.kind === "shared" && (
-            <SharedExposureView onSelectAdvisory={(id) => select({ kind: "advisory", id })} />
+            <SharedExposureView
+              filters={filters}
+              onFiltersChange={setFilters}
+              onSelectAdvisory={(id) => select({ kind: "advisory", id })}
+            />
           )}
           {selection?.kind === "compare" && services.data && (
             <CompareView services={services.data.map((s) => s.name)} />
@@ -194,7 +211,12 @@ export default function App() {
               {serviceView.isPending && <Loading label="Loading exposures" />}
               {serviceView.isError && <ErrorView error={serviceView.error} onRetry={() => serviceView.refetch()} />}
               {serviceView.data && (
-                <ServiceTable data={serviceView.data} onSelectAdvisory={(id) => select({ kind: "advisory", id })} />
+                <ServiceTable
+                  data={serviceView.data}
+                  filters={filters}
+                  onFiltersChange={setFilters}
+                  onSelectAdvisory={(id) => select({ kind: "advisory", id })}
+                />
               )}
             </>
           )}
@@ -238,10 +260,16 @@ export default function App() {
                   ) : null;
                 })()}
               </div>
+              {centreQuery.data && allPaths.length > 0 && (
+                <FilterBar value={filters} onChange={setFilters} shown={visiblePaths.length} total={allPaths.length} />
+              )}
               {centreQuery.isPending && <Loading label="Tracing paths" />}
               {centreQuery.isError && <ErrorView error={centreQuery.error} onRetry={() => centreQuery.refetch()} />}
               {centreQuery.data && allPaths.length === 0 && <Empty>No service reaches this selection.</Empty>}
-              {centreQuery.data && allPaths.length > 0 && (
+              {centreQuery.data && allPaths.length > 0 && visiblePaths.length === 0 && (
+                <Empty>No path matches the filters.</Empty>
+              )}
+              {centreQuery.data && visiblePaths.length > 0 && (
                 <>
                   <GraphView
                     model={model}
@@ -270,15 +298,22 @@ export default function App() {
                 className={tab === t ? "active" : ""}
                 onClick={() => setTab(t)}
               >
-                {t === "paths" ? `Paths${allPaths.length ? ` (${allPaths.length})` : ""}` : t === "inspect" ? "Inspect" : "Fix plan"}
+                {t === "paths" ? `Paths${visiblePaths.length ? ` (${visiblePaths.length})` : ""}` : t === "inspect" ? "Inspect" : "Fix plan"}
               </button>
             ))}
           </div>
           <div className="tabpanel" role="tabpanel">
             {tab === "paths" && (
-              <PathList paths={allPaths} selected={pathIndex} onSelect={setPathIndex} collapsed={collapsed} />
+              <PathList paths={visiblePaths} selected={pathIndex} onSelect={setPathIndex} collapsed={collapsed} />
             )}
-            {tab === "inspect" && <InspectPanel node={selectedNode} provenance={provenance} />}
+            {tab === "inspect" && (
+              <InspectPanel
+                node={selectedNode}
+                provenance={provenance}
+                nodes={model.nodes}
+                onSelectNode={(id) => setNodeIdSel(id)}
+              />
+            )}
             {tab === "fixplan" && (
               <>
                 {plan.isPending && <Loading label="Planning upgrades" />}
