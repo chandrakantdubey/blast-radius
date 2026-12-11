@@ -55,3 +55,39 @@ COUNT_NODES = (
 )
 COUNT_RELATIONSHIPS = "MATCH ()-[r]->() RETURN type(r) AS t, count(*) AS c ORDER BY t"
 RESET_STORE = "MATCH (n) DETACH DELETE n"
+
+# --- Lockfile import (Q-I1 to Q-I6). Run in one write transaction. ---
+SERVICE_PROVENANCE = (
+    "MATCH (s:Service {name:$svc}) "
+    "RETURN s.sha256 AS sha256, s.format AS format, s.pv_count AS pv_count, "
+    "s.direct_count AS direct_count"
+)
+DELETE_DEPENDS_ON = "MATCH ()-[r:DEPENDS_ON {via:$svc}]->() DELETE r"  # Q-I1
+DELETE_USES_VERSION = "MATCH (:Service {name:$svc})-[r:USES_VERSION]->() DELETE r"  # Q-I1
+UPSERT_SERVICE = (  # Q-I2
+    "MERGE (s:Service {name:$svc}) "
+    "SET s.format=$fmt, s.ecosystem=$eco, s.source_file=$file, s.sha256=$sha, "
+    "s.imported_at=$ts, s.pv_count=$pv_count, s.direct_count=$direct_count"
+)
+EXISTING_PV_KEYS = "MATCH (v:PackageVersion) WHERE v.key IN $keys RETURN v.key AS key"
+UPSERT_PACKAGE_VERSIONS = (  # Q-I3
+    "UNWIND $rows AS r "
+    "MERGE (p:Package {key:r.pkey}) SET p.ecosystem=r.eco, p.name=r.name "
+    "MERGE (v:PackageVersion {key:r.vkey}) SET v.ecosystem=r.eco, v.name=r.name, v.version=r.ver "
+    "MERGE (v)-[:RESOLVES_TO]->(p)"
+)
+UPSERT_DIRECT = (  # Q-I4
+    "UNWIND $rows AS r "
+    "MATCH (s:Service {name:$svc}) "
+    "MATCH (v:PackageVersion {key:r.vkey}) "
+    "MERGE (s)-[e:USES_VERSION {via:$svc}]->(v) SET e.scope='direct', e.dev=r.dev"
+)
+UPSERT_EDGES = (  # Q-I5
+    "UNWIND $rows AS r "
+    "MATCH (a:PackageVersion {key:r.from_key}) "
+    "MATCH (b:PackageVersion {key:r.to_key}) "
+    "MERGE (a)-[e:DEPENDS_ON {via:$svc}]->(b) SET e.scope='transitive'"
+)
+DELETE_ORPHAN_PVS = (  # Q-I6
+    "MATCH (v:PackageVersion) WHERE NOT (v)<-[:USES_VERSION|DEPENDS_ON]-() DETACH DELETE v"
+)

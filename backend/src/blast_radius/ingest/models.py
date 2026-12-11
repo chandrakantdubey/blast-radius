@@ -44,3 +44,25 @@ class ParsedLockfile:
     packages: tuple[ParsedPackage, ...]
     direct: tuple[DirectRef, ...]
     edges: tuple[ParsedEdge, ...]
+
+
+@dataclass(frozen=True)
+class ImportMeta:
+    """Provenance supplied by the caller of an import (Requirement 1.4)."""
+
+    service: str
+    file_name: str
+    sha256: str
+    imported_at: str
+
+
+@dataclass(frozen=True)
+class ImportResult:
+    service: str
+    sha256: str
+    unchanged: bool
+    package_versions: int
+    package_versions_created: int
+    direct_dependencies: int
+    advisory_matches: int = 0
+    unmatched: tuple[dict[str, str], ...] = ()
