@@ -29,7 +29,7 @@ export const graphStyle: StylesheetJson = [
       "text-valign": "bottom",
       "text-margin-y": 5,
       "text-wrap": "ellipsis",
-      "text-max-width": "140px",
+      "text-max-width": "190px",
       width: 18,
       height: 18,
       "background-color": COLORS.pkg,

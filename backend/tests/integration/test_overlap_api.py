@@ -119,3 +119,18 @@ def test_shared_exposure_tie_break_and_one_row_per_service() -> None:
     assert [e["advisory_id"] for e in out] == ["A", "B"]  # equal counts: id ascending
     s1 = next(s for s in out[1]["services"] if s["service"] == "s1")
     assert (s1["path_length"], s1["package"]["version"]) == (1, "2")
+
+
+def test_exposure_cache_is_cleared_by_an_import(client: TestClient) -> None:
+    before = {s["name"]: s["exposure_count"] for s in client.get("/api/services").json()}
+    assert "late-app" not in before
+    r = client.post(
+        "/api/services/late-app/lockfile?format=pip",
+        content=b"urllib3==1.26.4\n",
+        headers=OCTET,
+    )
+    assert r.status_code == 200
+    after = {s["name"]: s["exposure_count"] for s in client.get("/api/services").json()}
+    assert after["late-app"] == 1
+    shared = client.get("/api/shared-exposure?min_services=3").json()["entries"]
+    assert [e["advisory_id"] for e in shared] == ["TEST-URLLIB3-0001"]

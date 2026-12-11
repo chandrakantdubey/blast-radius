@@ -117,6 +117,10 @@ class Repository:
 
     def __init__(self, worker: DbWorker) -> None:
         self._worker = worker
+        # Q-R3 results keyed by service (None = all). Cleared on every write job, so a cached
+        # value is always the result of the same query on the current store contents.
+        self._exposure_cache: dict[str | None, list[dict[str, Any]]] = {}
+        self._exposure_lock = asyncio.Lock()
 
     @classmethod
     async def open(cls, path: str, *, read_only: bool = False) -> "Repository":
@@ -137,8 +141,14 @@ class Repository:
         timeout: float | None = None,
     ) -> T:
         """Run ``fn(conn)`` on the DB thread and await the result."""
+        if write:
+            self._exposure_cache.clear()
         future = self._worker.submit(fn, write=write, timeout=timeout)
-        return await asyncio.wrap_future(future)
+        try:
+            return await asyncio.wrap_future(future)
+        finally:
+            if write:
+                self._exposure_cache.clear()
 
     async def ensure_schema(self) -> None:
         await self.run(ensure_schema, write=True)
@@ -377,8 +387,17 @@ class Repository:
     async def service_exposures(
         self, service: str | None = None, *, timeout: float | None = None
     ) -> list[dict[str, Any]]:
-        """Q-R3: one row per (service, advisory, affected version) with its shortest path."""
-        return await self._rows(SERVICE_EXPOSURES, {"svc": service}, timeout=timeout)
+        """Q-R3: one row per (service, advisory, affected version) with its shortest path.
+
+        Concurrent callers share one execution; rows are copied so callers cannot mutate the cache.
+        """
+        async with self._exposure_lock:
+            if service not in self._exposure_cache:
+                self._exposure_cache[service] = await self._rows(
+                    SERVICE_EXPOSURES, {"svc": service}, timeout=timeout
+                )
+            rows = self._exposure_cache[service]
+        return [dict(r) for r in rows]
 
     async def service_edges(self, service: str) -> list[dict[str, Any]]:
         """Q-R7: the dependency edges a service's lockfile produced (``via`` = service)."""

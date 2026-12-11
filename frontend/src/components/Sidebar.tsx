@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import type { Selection } from "../selection";
 import { Empty, ErrorView, Loading } from "./StateViews";
 import { SeverityBadge } from "./SeverityBadge";
+import { EcoBadge } from "./EcoBadge";
 
 interface Props {
   selection: Selection | null;
@@ -15,6 +16,7 @@ export function ServiceList({ selection, onSelect }: Props) {
   if (q.isPending) return <Loading label="Loading services" />;
   if (q.isError) return <ErrorView error={q.error} onRetry={() => q.refetch()} />;
   if (q.data.length === 0) return <Empty>No services imported. Run the reseed command from the README.</Empty>;
+  const max = Math.max(1, ...q.data.map((s) => s.exposure_count));
   return (
     <ul className="list" aria-label="Services">
       {q.data.map((s) => {
@@ -30,11 +32,15 @@ export function ServiceList({ selection, onSelect }: Props) {
               <span className="row-main">
                 <span className="row-title">{s.name}</span>
                 <span className="row-sub">
-                  {s.ecosystem} · {s.package_version_count} versions
+                  <EcoBadge ecosystem={s.ecosystem} /> {s.package_version_count} versions
+                </span>
+                <span className="bar" aria-hidden="true">
+                  <span style={{ width: `${(100 * s.exposure_count) / max}%` }} />
                 </span>
               </span>
               <span className="count" title="Exposures (advisory × affected version)">
                 {s.exposure_count}
+                <small>exposures</small>
               </span>
             </button>
           </li>
