@@ -1,5 +1,7 @@
 """Lockfile import: hash, parse (pure, before any transaction), then one write job."""
+
 import hashlib
+import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -103,3 +105,44 @@ async def import_advisories(
         report.git_ranges_ignored += result.git_ranges_ignored
         report.unmatched.extend(result.unmatched)
     return report
+
+
+@dataclass
+class ReseedReport:
+    """What a reseed imported."""
+
+    advisories: AdvisoryImportReport
+    services: list[str] = field(default_factory=list)
+
+
+async def import_seeds(
+    repo: Repository, seeds_dir: str | Path, *, imported_at: str | None = None
+) -> list[str]:
+    """Import every project in ``seeds_dir/manifest.json``, sorted by project then file.
+
+    The Service name is the manifest entry's ``service`` when present (a project with two
+    lockfiles), otherwise its ``project``. ``imported_at`` defaults to the manifest clock.
+    """
+    root = Path(seeds_dir)
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    stamp = imported_at or manifest["imported_at"]
+    entries = sorted(manifest["projects"], key=lambda e: (e["project"], e["file"]))
+    names: list[str] = []
+    for entry in entries:
+        fmt = "npm" if entry["format"] == "npm-lock" else "pip"
+        name = entry.get("service", entry["project"])
+        sub = entry.get("dir", "")
+        data = (root / entry["project"] / sub / entry["file"]).read_bytes()
+        await import_lockfile(repo, name, fmt, data, file_name=entry["file"], imported_at=stamp)
+        names.append(name)
+    return names
+
+
+async def reseed(repo: Repository, data_dir: str | Path) -> ReseedReport:
+    """Import committed advisories, then seed lockfiles, with the manifest's fixed clock."""
+    root = Path(data_dir)
+    manifest = json.loads((root / "seeds" / "manifest.json").read_text(encoding="utf-8"))
+    stamp = manifest["imported_at"]
+    advisories = await import_advisories(repo, root / "osv", imported_at=stamp)
+    services = await import_seeds(repo, root / "seeds", imported_at=stamp)
+    return ReseedReport(advisories=advisories, services=services)
