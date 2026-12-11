@@ -39,6 +39,7 @@ answer them locally without standing up infrastructure.
 - A greedy fix plan across services: each step names the upgrade or pin, the services and paths it
   removes, and the advisories it clears, with an honest disclaimer.
 - Full-text search over advisories and packages.
+- Import your own lockfile from the UI or the API; it joins the same graph immediately.
 - A UI where the graph is the explanation: highlight a path, inspect any node's provenance, or
   click a fix step to see the paths it removes.
 
@@ -79,8 +80,7 @@ the docs record which facts came from which experiment.
 
 ### What's next
 
-Cargo, uv and poetry lockfiles; parent-upgrade suggestions from registry metadata; an import form
-in the UI; comparing two services' dependency overlap.
+Cargo, uv and poetry lockfiles; parent-upgrade suggestions from registry metadata; comparing two services' dependency overlap.
 
 ### Built with
 

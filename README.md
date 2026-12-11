@@ -7,6 +7,8 @@ from Cypher on an embedded [Relate](https://relatedb.ai) graph. It needs no LLM 
 
 ![Tracing GHSA-c6wh-w8c3-cv3g (glob) through three services, with one path highlighted](docs/images/advisory-trace.png)
 
+![Fix step 20: one brace-expansion pin removes paths in three services](docs/images/fix-plan.png)
+
 ## Use case
 
 A team with several services gets a new advisory such as "glob 7.x: ignore pattern bypass". The
@@ -74,8 +76,8 @@ graph shows the three services it reaches. Open **Paths** and click a path to hi
 open **Fix plan** and click a step to see which paths that upgrade removes. Click a service on the
 left for its exposures, most severe first.
 
-`--read-only` leaves the committed file unchanged (uploads return 403). To import your own
-lockfiles, serve a copy instead:
+`--read-only` leaves the committed file unchanged (imports return 403). To import your own
+lockfiles, serve a copy instead, then use **Import a lockfile** under the service list, or the API:
 
 ```bash
 cp ../data/demo.rl /tmp/mine.rl
@@ -85,7 +87,7 @@ curl -X POST -H 'Content-Type: application/octet-stream' --data-binary @package-
 ```
 
 `format` is `npm` (`package-lock.json` v2/v3) or `pip` (pinned `requirements.txt`). The new
-service appears in the UI after a reload.
+service appears in the service list.
 
 ### Rebuild the store from source data
 
@@ -182,7 +184,6 @@ pull request. Integration tests use the real Relate engine; nothing mocks the da
 - Supported inputs: npm `package-lock.json` v2/v3 and pinned `requirements.txt`. Cargo, uv and
   poetry lockfiles are not implemented.
 - One writer per store: stop the server before opening `data/demo.rl` writable with another tool.
-- The UI has no import form; uploads use the API (see Setup).
 
 ## Demo video
 
@@ -200,7 +201,7 @@ Demo video (2 minutes): _link to be added before submission_. Script: [docs/demo
 | The store survives `kill -9`; a second writer is refused | `tests/integration/test_store_durability.py` |
 | `reseed` is offline and reproducible; demo store sizes and latency targets | `tests/integration/test_demo_store.py` |
 | Judge queries in the docs return the recorded output | `tests/integration/test_judge_queries.py` |
-| The UI workflow works end to end on the demo store | `frontend/e2e/smoke.spec.ts` |
+| The UI workflow, including a lockfile import, works end to end on the demo store | `frontend/e2e/smoke.spec.ts` |
 | Upload limits, traversal checks, CORS, error hygiene | `tests/unit/test_security.py` |
 
 ## Documentation

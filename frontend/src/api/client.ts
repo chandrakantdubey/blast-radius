@@ -4,6 +4,7 @@ import type {
   ApiErrorBody,
   FixPlanResponse,
   HealthResponse,
+  ImportResult,
   PackageExposureResponse,
   SearchResponse,
   ServiceExposureResponse,
@@ -14,17 +15,19 @@ import type {
 export class ApiError extends Error {
   readonly code: string;
   readonly status: number;
+  readonly details: Record<string, string>[];
   constructor(status: number, body: ApiErrorBody) {
     super(body.message);
     this.code = body.code;
     this.status = status;
+    this.details = body.details ?? [];
   }
 }
 
-async function get<T>(path: string): Promise<T> {
+async function get<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, { headers: { Accept: "application/json" } });
+    res = await fetch(path, { ...init, headers: { Accept: "application/json", ...(init?.headers ?? {}) } });
   } catch {
     throw new ApiError(0, { code: "network_error", message: "The API is not reachable.", details: [] });
   }
@@ -54,5 +57,11 @@ export const api = {
   packageExposure: (ecosystem: string, name: string) =>
     get<PackageExposureResponse>(`/api/packages/${enc(ecosystem)}/${name.split("/").map(enc).join("/")}/exposure`),
   search: (q: string) => get<SearchResponse>(`/api/search?q=${enc(q)}&limit=20`),
+  importLockfile: (service: string, format: "npm" | "pip", fileName: string, body: ArrayBuffer) =>
+    get<ImportResult>(`/api/services/${enc(service)}/lockfile?format=${format}&filename=${enc(fileName)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream" },
+      body,
+    }),
   fixPlan: (service?: string) => get<FixPlanResponse>(service ? `/api/fix-plan?service=${enc(service)}` : "/api/fix-plan"),
 };

@@ -34,3 +34,18 @@ test("judge workflow on the demo store", async ({ page }) => {
 
   expect(errors).toEqual([]);
 });
+
+test("import a requirements.txt through the UI", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Import a lockfile").click();
+  await page.getByLabel("Service name").fill("e2e-import");
+  await page.getByLabel("Lockfile").setInputFiles({
+    name: "requirements.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("django==3.1.12\nrequests==2.25.1\n"),
+  });
+  await page.getByRole("button", { name: "Import" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Imported e2e-import" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Services" }).getByRole("button", { name: /e2e-import/ })).toBeVisible();
+  await expect(page.locator("table tbody tr").first()).toBeVisible();
+});

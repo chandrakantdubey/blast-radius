@@ -5,6 +5,7 @@ import type { AdvisoryExposureResponse, FixPlanResponse } from "./api/types";
 import { GraphView } from "./components/GraphView";
 import { Legend } from "./components/Legend";
 import { FixPlanPanel, InspectPanel, PathList, ServiceTable } from "./components/Panels";
+import { ImportForm } from "./components/ImportForm";
 import { AdvisoryList, SearchBox, ServiceList } from "./components/Sidebar";
 import { SeverityBadge } from "./components/SeverityBadge";
 import { Empty, ErrorView, Loading } from "./components/StateViews";
@@ -133,6 +134,13 @@ export default function App() {
           <section>
             <h2>Services</h2>
             <ServiceList selection={selection} onSelect={select} />
+            <details className="import-box">
+              <summary>Import a lockfile</summary>
+              <ImportForm
+                readOnly={health.data?.read_only ?? false}
+                onImported={(name) => select({ kind: "service", name })}
+              />
+            </details>
           </section>
           <section className="grow">
             <h2>Exposed advisories</h2>
@@ -195,7 +203,7 @@ export default function App() {
                         Step {s.rank}: {s.package} {s.from_version} → {s.to_version}
                       </h2>
                       <span className="muted">
-                        Removes the highlighted paths and clears {s.advisories_cleared.length} advisories:{" "}
+                        Removes the paths shown and clears {s.advisories_cleared.length} advisories:{" "}
                         {s.advisories_cleared.slice(0, 6).join(", ")}
                         {s.advisories_cleared.length > 6 ? ` and ${s.advisories_cleared.length - 6} more` : ""}
                       </span>
