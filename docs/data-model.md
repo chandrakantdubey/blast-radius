@@ -51,16 +51,16 @@ CREATE FULLTEXT INDEX package_ft IF NOT EXISTS FOR (n:Package) ON EACH [n.name]
 
 | Label | Nodes |
 |---|---|
-| `Advisory` | 812 |
-| `Package` | 2019 |
-| `PackageVersion` | 2900 |
-| `Service` | 5 |
+| `Advisory` | 934 |
+| `Package` | 2310 |
+| `PackageVersion` | 3200 |
+| `Service` | 6 |
 
 | Relationship type | Relationships |
 |---|---|
-| `AFFECTS` | 2067 |
-| `DEPENDS_ON` | 6939 |
-| `RESOLVES_TO` | 2900 |
-| `USES_VERSION` | 381 |
+| `AFFECTS` | 2313 |
+| `DEPENDS_ON` | 7742 |
+| `RESOLVES_TO` | 3200 |
+| `USES_VERSION` | 393 |
 
 Inspect the store yourself: `relate info -d data/demo.rl`, or run the queries in [judge-queries.md](judge-queries.md).

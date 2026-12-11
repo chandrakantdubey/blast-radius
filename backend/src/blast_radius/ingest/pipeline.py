@@ -14,12 +14,31 @@ from blast_radius.ingest.models import AdvisoryMeta, ImportMeta, ImportResult, P
 from blast_radius.ingest.npm_lock import parse_package_lock
 from blast_radius.ingest.osv import OsvSkipped, OsvValidationError, validate_osv_bytes
 from blast_radius.ingest.pip_requirements import parse_requirements
+from blast_radius.ingest.toml_locks import parse_cargo_lock, parse_poetry_lock, parse_uv_lock
 
 SERVICE_NAME = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
-DEFAULT_FILE_NAMES = {"npm": "package-lock.json", "pip": "requirements.txt"}
+DEFAULT_FILE_NAMES = {
+    "npm": "package-lock.json",
+    "pip": "requirements.txt",
+    "cargo": "Cargo.lock",
+    "uv": "uv.lock",
+    "poetry": "poetry.lock",
+}
 _PARSERS: dict[str, Callable[[bytes, str], ParsedLockfile]] = {
     "npm": parse_package_lock,
     "pip": parse_requirements,
+    "cargo": parse_cargo_lock,
+    "uv": parse_uv_lock,
+    "poetry": parse_poetry_lock,
+}
+# Seed manifest format -> import format
+MANIFEST_FORMATS = {
+    "npm-lock": "npm",
+    "pip": "pip",
+    "requirements": "pip",
+    "cargo-lock": "cargo",
+    "uv-lock": "uv",
+    "poetry-lock": "poetry",
 }
 
 
@@ -129,7 +148,7 @@ async def import_seeds(
     entries = sorted(manifest["projects"], key=lambda e: (e["project"], e["file"]))
     names: list[str] = []
     for entry in entries:
-        fmt = "npm" if entry["format"] == "npm-lock" else "pip"
+        fmt = MANIFEST_FORMATS[entry["format"]]
         name = entry.get("service", entry["project"])
         sub = entry.get("dir", "")
         data = (root / entry["project"] / sub / entry["file"]).read_bytes()

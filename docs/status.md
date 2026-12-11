@@ -1,6 +1,6 @@
 # Project status
 
-Last updated 2026-12-11 (IST evening), release `v1.0.0`.
+Last updated 2026-12-11 (IST, late evening), release `v1.1.0`.
 
 ## Done and verified
 
@@ -12,12 +12,15 @@ Last updated 2026-12-11 (IST evening), release `v1.0.0`.
 | Exposure paths, service view, search, fix plan API | `test_exposure_*`, `test_service_routes.py`, `test_search_api.py`, `test_fixplan_api.py` |
 | Demo store, offline reproducible reseed | `test_demo_store.py`; `scripts/verify_clean_checkout.sh` (dumps identical, run with network disabled) |
 | Latency targets on the demo store (exposure p95 < 1 s, fix plan p95 < 2 s) | `test_demo_store.py` |
-| UI: search, graph, path highlight, inspect, service table, fix plan, import | Vitest (18), Playwright (2) on a copy of `data/demo.rl` |
+| Cargo.lock, uv.lock, poetry.lock import; crates.io advisories (zola seed) | `test_toml_locks.py`, `test_overlap_api.py` |
+| Shared exposure and two-service comparison (API and UI) | `test_overlap_api.py`, Vitest, Playwright |
+| Property tests for Properties 2, 6, 16, 17, 18, 23, 24, 25 | `tests/property/test_properties.py`, `tests/unit/test_security.py` |
+| UI: search, graph, path highlight, inspect, service table, fix plan, import, shared, compare | Vitest (20), Playwright (2) on a copy of `data/demo.rl` |
 | Security controls | `tests/unit/test_security.py`, gitleaks in CI |
 | Docs match the store | `tests/integration/test_docs.py`, `test_judge_queries.py` |
 | Submission checks | `backend/scripts/check_submission.py` (all pass; video pending) |
 
-Totals at release: backend 325 tests, frontend 18 unit and component tests, 2 end-to-end tests.
+Totals: backend 348 tests, frontend 20 unit and component tests, 2 end-to-end tests.
 CI runs backend, frontend, e2e and secret scan on every push and pull request.
 
 ## Remaining (needs the author)
@@ -28,10 +31,9 @@ CI runs backend, frontend, e2e and secret scan on every push and pull request.
 
 ## Not done (out of scope for the deadline)
 
-- P1/P2 requirements not built: Cargo.lock and crates.io advisories, uv.lock and poetry.lock,
-  a dedicated shared-exposure view, two-service comparison.
-- Optional property-based tests listed in `.kiro/specs/core-product/tasks.md` (marked `*`). The
-  behaviours they target are covered by example-based tests; Properties 24 and 25 are implemented.
+- Remaining optional property tests (Properties 1, 3 to 5, 7 to 15, 19 to 22) are covered by
+  example-based tests instead. Properties 22, 27 and 28 have no task.
+- Requirement 20 benchmark beyond the hour-3 gate and the demo-store latency test.
 
 ## Known limitations
 

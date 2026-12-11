@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from blast_radius.db.repo import Repository
-from blast_radius.ingest.pipeline import import_advisories, import_lockfile
+from blast_radius.ingest.pipeline import MANIFEST_FORMATS, import_advisories, import_lockfile
 
 ROOT = Path(__file__).resolve().parents[3]
 SEEDS = ROOT / "data" / "seeds"
@@ -26,7 +26,7 @@ async def measure(store: Path, *, stop_early: bool = True) -> dict[str, set[str]
         await repo.ensure_schema()
         manifest = json.loads((SEEDS / "manifest.json").read_text())
         for p in manifest["projects"]:
-            fmt = "npm" if p["format"] == "npm-lock" else "pip"
+            fmt = MANIFEST_FORMATS[p["format"]]
             data = (SEEDS / p["project"] / p["file"]).read_bytes()
             await import_lockfile(
                 repo, p["project"], fmt, data, file_name=p["file"],

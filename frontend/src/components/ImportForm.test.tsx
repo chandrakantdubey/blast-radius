@@ -16,7 +16,10 @@ describe("ImportForm", () => {
   it("guesses the format from the file name", () => {
     expect(guessFormat("package-lock.json")).toBe("npm");
     expect(guessFormat("requirements.txt")).toBe("pip");
-    expect(guessFormat("Cargo.lock")).toBeNull();
+    expect(guessFormat("Cargo.lock")).toBe("cargo");
+    expect(guessFormat("uv.lock")).toBe("uv");
+    expect(guessFormat("poetry.lock")).toBe("poetry");
+    expect(guessFormat("yarn.lock")).toBeNull();
   });
 
   it("explains read-only mode instead of showing the form", () => {

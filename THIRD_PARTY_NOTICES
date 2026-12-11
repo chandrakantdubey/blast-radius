@@ -64,6 +64,7 @@ data/osv/manifest.json. Records are unmodified apart from JSON formatting.
   Attribution: advisory data (c) GitHub, Inc. and contributors, used under CC-BY 4.0
   (https://creativecommons.org/licenses/by/4.0/).
 - PyPI Advisory Database (PYSEC-*) - https://github.com/pypa/advisory-database - CC-BY 4.0
+- RustSec Advisory Database (RUSTSEC-*) - https://github.com/rustsec/advisory-db - CC0-1.0
 - OSV malicious-package records (MAL-*) - OpenSSF malicious-packages - Apache-2.0
 Other sources keep their own licenses; see https://google.github.io/osv.dev/data/#license
 
@@ -76,3 +77,4 @@ data/seeds/manifest.json and data/seeds/README.md.
 - Apache CouchDB Fauxton v1.2.9 - https://github.com/apache/couchdb-fauxton - Apache-2.0 - 5c3a2ce541c15f99ceeb426444356e5a78149f6a
 - PyPI Warehouse (2021-06-01) - https://github.com/pypi/warehouse - Apache-2.0 - 75061540e6ab5aae3f8758b569e926b6355abea8
 - DefectDojo 2.0.0 - https://github.com/DefectDojo/django-DefectDojo - BSD-3-Clause - 6e0254c6c524ee65ca05a12191bfc1c5ec73453c
+- zola v0.12.0 - https://github.com/getzola/zola - MIT (LICENSE at that commit) - 2d1c95432290478547316522d1f9219ac38e5b13

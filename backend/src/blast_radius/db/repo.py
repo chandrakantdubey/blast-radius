@@ -35,6 +35,7 @@ from blast_radius.db.cypher import (
     RESET_STORE,
     SEARCH_ADVISORIES,
     SEARCH_PACKAGES,
+    SERVICE_EDGES,
     SERVICE_EXPOSURES,
     SERVICE_PROVENANCE,
     UPSERT_ADVISORY,
@@ -376,6 +377,10 @@ class Repository:
     ) -> list[dict[str, Any]]:
         """Q-R3: one row per (service, advisory, affected version) with its shortest path."""
         return await self._rows(SERVICE_EXPOSURES, {"svc": service}, timeout=timeout)
+
+    async def service_edges(self, service: str) -> list[dict[str, Any]]:
+        """Q-R7: the dependency edges a service's lockfile produced (``via`` = service)."""
+        return await self._rows(SERVICE_EDGES, {"svc": service})
 
     async def search(self, q: str, limit: int) -> list[dict[str, Any]]:
         """Q-R5: advisory and package full-text hits merged by score, then id.

@@ -4,7 +4,7 @@
   "source_url": "https://api.osv.dev",
   "query_url": "https://api.osv.dev/v1/querybatch",
   "license": "OSV.dev aggregates open source vulnerability records. GitHub Advisory Database records are licensed CC-BY 4.0 (https://github.com/github/advisory-database); other sources keep their own licenses (https://google.github.io/osv.dev/data/#license).",
-  "queried_package_versions": 2900,
+  "queried_package_versions": 3200,
   "files": [
     {
       "ecosystem": "PyPI",
@@ -3597,6 +3597,982 @@
       "source_url": "https://api.osv.dev/v1/vulns/PYSEC-2026-920",
       "retrieved": "2026-12-11",
       "sha256": "23678b54d7d981230a43a9c221f7eae08b42b1d99c7ca10d19f10ab98ba49a67"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-3358-4f7f-p4j4",
+      "file": "crates.io/GHSA-3358-4f7f-p4j4.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-3358-4f7f-p4j4",
+      "retrieved": "2026-12-11",
+      "sha256": "d087c37a8da1af33b157d0a69eb8ccca829dc949cd1178c12673593cef6839ff"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-43w2-9j62-hq99",
+      "file": "crates.io/GHSA-43w2-9j62-hq99.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-43w2-9j62-hq99",
+      "retrieved": "2026-12-11",
+      "sha256": "1c73af267ed33e5923ab3d5dc9e5b4be5f168c27b157d2593a8947ccdb12649b"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-458v-4hrf-g3m4",
+      "file": "crates.io/GHSA-458v-4hrf-g3m4.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-458v-4hrf-g3m4",
+      "retrieved": "2026-12-11",
+      "sha256": "3f2726944a11c822afe9d9515adab0a50f749c5cdd65f8bbecca544f670aa756"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-4p46-pwfr-66x6",
+      "file": "crates.io/GHSA-4p46-pwfr-66x6.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-4p46-pwfr-66x6",
+      "retrieved": "2026-12-11",
+      "sha256": "4e7be83af80e0b6f95e03fef0b26f4ca02decd1b86dd0a8236ce061eaaaaa6fb"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-4q83-7cq4-p6wg",
+      "file": "crates.io/GHSA-4q83-7cq4-p6wg.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-4q83-7cq4-p6wg",
+      "retrieved": "2026-12-11",
+      "sha256": "a84a49cad369750803e5b547a520ed871bd75534e606260c84d5069693110182"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-5h46-h7hh-c6x9",
+      "file": "crates.io/GHSA-5h46-h7hh-c6x9.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-5h46-h7hh-c6x9",
+      "retrieved": "2026-12-11",
+      "sha256": "8b595380f5839b8a8a04ab3527f5df08dfa93822a3d9ee5f4ba169665bcdc837"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-5wvv-q5fv-2388",
+      "file": "crates.io/GHSA-5wvv-q5fv-2388.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-5wvv-q5fv-2388",
+      "retrieved": "2026-12-11",
+      "sha256": "743c9c657559e5776c98a8349f07ad45cc06cd678646564ae0bad158cf176e06"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-6hfq-h8hq-87mf",
+      "file": "crates.io/GHSA-6hfq-h8hq-87mf.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-6hfq-h8hq-87mf",
+      "retrieved": "2026-12-11",
+      "sha256": "798cb206fb779dc5f14e92d983bf01ca12987fa89982d02a4f7836411c2f185b"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-76w9-p8mg-j927",
+      "file": "crates.io/GHSA-76w9-p8mg-j927.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-76w9-p8mg-j927",
+      "retrieved": "2026-12-11",
+      "sha256": "30f4852a8d710d6aeb6e96c4de0d5a152a5bf1e9f84cec18eca9393d97909e66"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-7p7c-pvvx-2vx3",
+      "file": "crates.io/GHSA-7p7c-pvvx-2vx3.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-7p7c-pvvx-2vx3",
+      "retrieved": "2026-12-11",
+      "sha256": "beb519a18b76b5b3eed6506f61e430419c3ca2152b7e8028ded8532b9f727fbe"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-8qv2-5vq6-g2g7",
+      "file": "crates.io/GHSA-8qv2-5vq6-g2g7.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-8qv2-5vq6-g2g7",
+      "retrieved": "2026-12-11",
+      "sha256": "b187b08f832b57b4a8619a96dc1bf5173ccc01e4b05ff95ced53f33d6fe6cd64"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-8r5v-vm4m-4g25",
+      "file": "crates.io/GHSA-8r5v-vm4m-4g25.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-8r5v-vm4m-4g25",
+      "retrieved": "2026-12-11",
+      "sha256": "7c54a30eb1be992e5694eb8b6fd74fe76786695e9b4cafa16485645449b71ca4"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-9hpw-r23r-xgm5",
+      "file": "crates.io/GHSA-9hpw-r23r-xgm5.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-9hpw-r23r-xgm5",
+      "retrieved": "2026-12-11",
+      "sha256": "3e1b7b303a2bd2b35c19f3ae897b377e4b8b86cfeea220bc1a87c464f88e3439"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-9jh8-v38h-cvhr",
+      "file": "crates.io/GHSA-9jh8-v38h-cvhr.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-9jh8-v38h-cvhr",
+      "retrieved": "2026-12-11",
+      "sha256": "f6f572165b40160448bc1fd60a56329dd52e6a09425269e481391ba42141d027"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-9wgh-vjj7-7433",
+      "file": "crates.io/GHSA-9wgh-vjj7-7433.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-9wgh-vjj7-7433",
+      "retrieved": "2026-12-11",
+      "sha256": "ebf62216baa46a181499a62af8535680ba1e54753ae14539d17f64a3a099f855"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-c79c-gwph-gqfm",
+      "file": "crates.io/GHSA-c79c-gwph-gqfm.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-c79c-gwph-gqfm",
+      "retrieved": "2026-12-11",
+      "sha256": "c6bafeb6df2928d161a3e9fdaf2fc44c7c0489d1947feabd35791525809f6710"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-c8m5-c952-6cm4",
+      "file": "crates.io/GHSA-c8m5-c952-6cm4.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-c8m5-c952-6cm4",
+      "retrieved": "2026-12-11",
+      "sha256": "d2e953379457084d496570f351af2d841a7b3b20ea991786b755c692bc198552"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-cq8v-f236-94qc",
+      "file": "crates.io/GHSA-cq8v-f236-94qc.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-cq8v-f236-94qc",
+      "retrieved": "2026-12-11",
+      "sha256": "993225652ff939e87ffbcde4185b7377b65c52bc5b63f502240e001068bae976"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-f3pg-qwvg-p99c",
+      "file": "crates.io/GHSA-f3pg-qwvg-p99c.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-f3pg-qwvg-p99c",
+      "retrieved": "2026-12-11",
+      "sha256": "9cfa8620fd3807ed4821e737a23e269448acd09fd1baa2b78d106ebdd8883afd"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-f67m-9j94-qv9j",
+      "file": "crates.io/GHSA-f67m-9j94-qv9j.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-f67m-9j94-qv9j",
+      "retrieved": "2026-12-11",
+      "sha256": "d8ae9c7e853f68879f8e782d9a3a7a3c57ccecdf3f36f4c60e98f6b5b10da06b"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-f85w-wvc7-crwc",
+      "file": "crates.io/GHSA-f85w-wvc7-crwc.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-f85w-wvc7-crwc",
+      "retrieved": "2026-12-11",
+      "sha256": "45c995f5733e89f1f07646837e34a196a26b4be038ddebeb79bb2b1eaf8db3c8"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-f8vr-r385-rh5r",
+      "file": "crates.io/GHSA-f8vr-r385-rh5r.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-f8vr-r385-rh5r",
+      "retrieved": "2026-12-11",
+      "sha256": "02150853d509a19b9cca92b8922aede746f1d00ea18561589f04b6a6f82c39f5"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-fg7r-2g4j-5cgr",
+      "file": "crates.io/GHSA-fg7r-2g4j-5cgr.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-fg7r-2g4j-5cgr",
+      "retrieved": "2026-12-11",
+      "sha256": "22238631172cd60eb1d77034a3ebfc3f604128ed0992494374052ccdd49f0c51"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-g98v-hv3f-hcfr",
+      "file": "crates.io/GHSA-g98v-hv3f-hcfr.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-g98v-hv3f-hcfr",
+      "retrieved": "2026-12-11",
+      "sha256": "7701f20c3235a53fdb13e0ac8026d8566b9d2b027e5b30b471a5abe3d17c74fa"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-h2v8-394m-p7vv",
+      "file": "crates.io/GHSA-h2v8-394m-p7vv.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-h2v8-394m-p7vv",
+      "retrieved": "2026-12-11",
+      "sha256": "160d6cea72dafe0d82dc23c355a534b4549730bd277d8a495045b96c12d1f3a0"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-h97m-ww89-6jmq",
+      "file": "crates.io/GHSA-h97m-ww89-6jmq.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-h97m-ww89-6jmq",
+      "retrieved": "2026-12-11",
+      "sha256": "33ca1ba4e032c9688af9f704fc0bb6d8006e0d38c58ae2fe1979fc8bc8f603bd"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-m5pq-gvj9-9vr8",
+      "file": "crates.io/GHSA-m5pq-gvj9-9vr8.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-m5pq-gvj9-9vr8",
+      "retrieved": "2026-12-11",
+      "sha256": "e9e060f64d7fa33570a2db71d9ea67cf087e07c3ab5f0546f06a2453fc2275e2"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-m6mh-2hw2-555x",
+      "file": "crates.io/GHSA-m6mh-2hw2-555x.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-m6mh-2hw2-555x",
+      "retrieved": "2026-12-11",
+      "sha256": "73234d4e710a870fe5089afb0ed3c2c36afdb9b8e49d3b984ae94759ebc0cc2e"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-m8h8-v6jh-c762",
+      "file": "crates.io/GHSA-m8h8-v6jh-c762.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-m8h8-v6jh-c762",
+      "retrieved": "2026-12-11",
+      "sha256": "a8c4bbd69dd502ef9a138656f80fcf0141d5682715e6cfa7ad053d6e5a05c952"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-mc8h-8q98-g5hr",
+      "file": "crates.io/GHSA-mc8h-8q98-g5hr.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-mc8h-8q98-g5hr",
+      "retrieved": "2026-12-11",
+      "sha256": "3f4612c24579154f15ea93d41b28683e8440dec56ccf5dfc01ba766dff1469a7"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-mm7x-qfjj-5g2c",
+      "file": "crates.io/GHSA-mm7x-qfjj-5g2c.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-mm7x-qfjj-5g2c",
+      "retrieved": "2026-12-11",
+      "sha256": "e35b1dee676464ef82425cb7ee41935bd6be5802e8b6f5f119e46713c8f70f69"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-p2g9-94wh-65c2",
+      "file": "crates.io/GHSA-p2g9-94wh-65c2.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-p2g9-94wh-65c2",
+      "retrieved": "2026-12-11",
+      "sha256": "54fbae911346c3bafe2937f286cededc9cf4c58b22a234e156434061b6f7bfef"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-pqqp-xmhj-wgcw",
+      "file": "crates.io/GHSA-pqqp-xmhj-wgcw.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-pqqp-xmhj-wgcw",
+      "retrieved": "2026-12-11",
+      "sha256": "1d09393ed17d5cf8ea7619f0408efcdf19e007d84c47c6d648a07c0388f2960b"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-q6cp-qfwq-4gcv",
+      "file": "crates.io/GHSA-q6cp-qfwq-4gcv.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-q6cp-qfwq-4gcv",
+      "retrieved": "2026-12-11",
+      "sha256": "e525a3caa02d4639627cf1f0e9cd027e818b9d1659b8d7732c105292f66b2a96"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-qc84-gqf4-9926",
+      "file": "crates.io/GHSA-qc84-gqf4-9926.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-qc84-gqf4-9926",
+      "retrieved": "2026-12-11",
+      "sha256": "fbb34b0f5449aff2805178aa6a267701c22361a0796f03673afc1c763411544b"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-qg8r-f7x3-25f7",
+      "file": "crates.io/GHSA-qg8r-f7x3-25f7.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-qg8r-f7x3-25f7",
+      "retrieved": "2026-12-11",
+      "sha256": "d58be43efc50d4e3028338b44644411cb1993c19d4fe30bfe7c8a48dcdc691e7"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-r93v-9p5q-vhpf",
+      "file": "crates.io/GHSA-r93v-9p5q-vhpf.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-r93v-9p5q-vhpf",
+      "retrieved": "2026-12-11",
+      "sha256": "53b3378252053001c12b1817ed31322ae3d78406ab3af8b5c064c581ee6891c3"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-rh4w-94hh-9943",
+      "file": "crates.io/GHSA-rh4w-94hh-9943.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-rh4w-94hh-9943",
+      "retrieved": "2026-12-11",
+      "sha256": "d17039d43ca394e42c12193efa212ed79afc167613789129c9e881179f7a002c"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-rh7x-ppxx-p34c",
+      "file": "crates.io/GHSA-rh7x-ppxx-p34c.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-rh7x-ppxx-p34c",
+      "retrieved": "2026-12-11",
+      "sha256": "a854cf75a0431c2b9e7d5834ff4993a69ecb0f3bec89f9835f74229fdc98a221"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-rr8g-9fpq-6wmg",
+      "file": "crates.io/GHSA-rr8g-9fpq-6wmg.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-rr8g-9fpq-6wmg",
+      "retrieved": "2026-12-11",
+      "sha256": "27b4b3a261f9a4560931b118c4cdcae98d3998ceaa0878d9dff27ce8c3476667"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-v5m7-53cv-f3hx",
+      "file": "crates.io/GHSA-v5m7-53cv-f3hx.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-v5m7-53cv-f3hx",
+      "retrieved": "2026-12-11",
+      "sha256": "45d83ae5b75940a75ba58c8d5171404f3edce48a64b444296feccc369101ab9e"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-w44r-93j7-qv28",
+      "file": "crates.io/GHSA-w44r-93j7-qv28.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-w44r-93j7-qv28",
+      "retrieved": "2026-12-11",
+      "sha256": "3abd617af15e876537437caf26dc04af8456d46df83099635ff802f2f3a27afa"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-w5p8-4jcx-2j6r",
+      "file": "crates.io/GHSA-w5p8-4jcx-2j6r.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-w5p8-4jcx-2j6r",
+      "retrieved": "2026-12-11",
+      "sha256": "a3d079c4d8d388ccea5ce6fbbbef44ad541c925586b592093263a72214acc320"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-wcg3-cvx6-7396",
+      "file": "crates.io/GHSA-wcg3-cvx6-7396.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-wcg3-cvx6-7396",
+      "retrieved": "2026-12-11",
+      "sha256": "7c17f650865901652451466d6fdc196d2c5adc27ac342d3e98c444685667eafa"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-wfg4-322g-9vqv",
+      "file": "crates.io/GHSA-wfg4-322g-9vqv.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-wfg4-322g-9vqv",
+      "retrieved": "2026-12-11",
+      "sha256": "88cb5a8d04ac84f13673954e575f2397dc08e272990885b8fe011adf196e3da3"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "GHSA-wgrg-5h56-jg27",
+      "file": "crates.io/GHSA-wgrg-5h56-jg27.json",
+      "source_url": "https://api.osv.dev/v1/vulns/GHSA-wgrg-5h56-jg27",
+      "retrieved": "2026-12-11",
+      "sha256": "13da0560fa4761a8fcc77db9aa7dc6ead9c69ed5dca300c2abd1a06dd6617c00"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0016",
+      "file": "crates.io/RUSTSEC-2020-0016.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0016",
+      "retrieved": "2026-12-11",
+      "sha256": "e0192ca3485dec9d5f89a64abcaa7222cb0ca3050b0d9bf96397622b6da5a086"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0043",
+      "file": "crates.io/RUSTSEC-2020-0043.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0043",
+      "retrieved": "2026-12-11",
+      "sha256": "767f6f1b7a130a734284d7acde7887966859e36ba5cd0336cddac2ef720ffcbf"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0052",
+      "file": "crates.io/RUSTSEC-2020-0052.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0052",
+      "retrieved": "2026-12-11",
+      "sha256": "32a98b612619cae5b27cf7214220ddc5ffc9f3a31e447fa395199af528e59482"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0059",
+      "file": "crates.io/RUSTSEC-2020-0059.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0059",
+      "retrieved": "2026-12-11",
+      "sha256": "a0bfd30ebf43d084a660a7ae90627b5e36d627d8dbd1a0771c959630b04485d9"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0060",
+      "file": "crates.io/RUSTSEC-2020-0060.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0060",
+      "retrieved": "2026-12-11",
+      "sha256": "04c81879cdef83f400546c67d621e541576ca8bbb2eab1f1047d7c03504115de"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0071",
+      "file": "crates.io/RUSTSEC-2020-0071.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0071",
+      "retrieved": "2026-12-11",
+      "sha256": "e2dcd65fe1519427ebc860cacb65ea4337ce59e574ef3a10f83c66b16318a15e"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0073",
+      "file": "crates.io/RUSTSEC-2020-0073.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0073",
+      "retrieved": "2026-12-11",
+      "sha256": "1781882216da0ef5d219c1a6e52fc67e5de3641193f7d5ccceab5c20218ebf7f"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0078",
+      "file": "crates.io/RUSTSEC-2020-0078.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0078",
+      "retrieved": "2026-12-11",
+      "sha256": "f0cf194f53a4c81c4c01162bf3441c99fe98bcb8ed62bc20983c0be372386607"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0079",
+      "file": "crates.io/RUSTSEC-2020-0079.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0079",
+      "retrieved": "2026-12-11",
+      "sha256": "220a88023140f329dfea4754b90dd3653876af9a17d1df500fbf62dc0ba8f0db"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0080",
+      "file": "crates.io/RUSTSEC-2020-0080.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0080",
+      "retrieved": "2026-12-11",
+      "sha256": "04f96e97dadf11a9d50cfca061cfcb3e75e528385d20c7cd05d215b5868bb746"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0095",
+      "file": "crates.io/RUSTSEC-2020-0095.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0095",
+      "retrieved": "2026-12-11",
+      "sha256": "e511b8da6de6ea8fdaeda93ac6e980b647599bececfeff528f51633b9678eaa1"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0144",
+      "file": "crates.io/RUSTSEC-2020-0144.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0144",
+      "retrieved": "2026-12-11",
+      "sha256": "aeb4e8f53a9ea314a7924933c1de90ae9803c1dec0124327e93db7127f0ce28f"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0146",
+      "file": "crates.io/RUSTSEC-2020-0146.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0146",
+      "retrieved": "2026-12-11",
+      "sha256": "68b8696b395e2a63138b64116c52e62a990f5ed97aa037737127ff027cb11b59"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2020-0159",
+      "file": "crates.io/RUSTSEC-2020-0159.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2020-0159",
+      "retrieved": "2026-12-11",
+      "sha256": "c481b35df81afcbed3e4a6de6423f324e7605d637f591b86af3f1e8424050cbe"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0003",
+      "file": "crates.io/RUSTSEC-2021-0003.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0003",
+      "retrieved": "2026-12-11",
+      "sha256": "233e0742dddba28a9843e8d1d8d72d8ffa5e23b913b36671aea9989b1569b39d"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0020",
+      "file": "crates.io/RUSTSEC-2021-0020.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0020",
+      "retrieved": "2026-12-11",
+      "sha256": "777c08f269305e23c7e9b3cc5701c5e426bff59235f7d688109db4e0ba92b138"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0064",
+      "file": "crates.io/RUSTSEC-2021-0064.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0064",
+      "retrieved": "2026-12-11",
+      "sha256": "773f200f91b9d3f51c024f65c24a4f61360ff08f226dc91f47074eb651f69f38"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0078",
+      "file": "crates.io/RUSTSEC-2021-0078.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0078",
+      "retrieved": "2026-12-11",
+      "sha256": "48d5908ba557d5b6b3f2ff6282c78c95ee5af51167c3211be1202f457e53e9c5"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0079",
+      "file": "crates.io/RUSTSEC-2021-0079.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0079",
+      "retrieved": "2026-12-11",
+      "sha256": "1e45da916112411d911ee26acd97561a196ba6412d6ed861c7b2e7f52aa36d68"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0093",
+      "file": "crates.io/RUSTSEC-2021-0093.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0093",
+      "retrieved": "2026-12-11",
+      "sha256": "22dbea38b04ab689eab16d6053b0052396354420ceb7f2bd25d822711d6164a8"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0119",
+      "file": "crates.io/RUSTSEC-2021-0119.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0119",
+      "retrieved": "2026-12-11",
+      "sha256": "97da2d98b031e8ac2e96f4de66b0afd5fbc8f490cb6fb6391bea554e073cad69"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0124",
+      "file": "crates.io/RUSTSEC-2021-0124.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0124",
+      "retrieved": "2026-12-11",
+      "sha256": "8094c61e7a0e51ddd7d334411199b2eccb0fe0654c7fa690c7a0e08454a4a0e1"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0136",
+      "file": "crates.io/RUSTSEC-2021-0136.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0136",
+      "retrieved": "2026-12-11",
+      "sha256": "5015fe80ba84ffed7ab4dcd47db4415de2caea40566a8d0b518ef0952f62f153"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0139",
+      "file": "crates.io/RUSTSEC-2021-0139.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0139",
+      "retrieved": "2026-12-11",
+      "sha256": "cb3ff6cddd876f1d8504d789749faed547a47e50722399955c53f9fb58334eb2"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0145",
+      "file": "crates.io/RUSTSEC-2021-0145.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0145",
+      "retrieved": "2026-12-11",
+      "sha256": "debe556700d6d081a47fe83be86e9137d98ade144e2fc413caf2f0b3746b4bde"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0153",
+      "file": "crates.io/RUSTSEC-2021-0153.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0153",
+      "retrieved": "2026-12-11",
+      "sha256": "c1ada011ff0cc035fe7eb35e396ad0139cd524822a2a66958aa0cedde8178bfa"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0157",
+      "file": "crates.io/RUSTSEC-2021-0157.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0157",
+      "retrieved": "2026-12-11",
+      "sha256": "0043cfddb57edf2f7c825aeac2fcddca5b6dfc2930c8413eae3410e50c43a838"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2021-0158",
+      "file": "crates.io/RUSTSEC-2021-0158.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2021-0158",
+      "retrieved": "2026-12-11",
+      "sha256": "19831002ac6fffb1297a7375d37117aefc6339a4df7c977a82cb4f00297b5ede"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2022-0003",
+      "file": "crates.io/RUSTSEC-2022-0003.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2022-0003",
+      "retrieved": "2026-12-11",
+      "sha256": "e0b617613b0c0b88c93ddb51dfdd764bf73b9a1f45ed010d6209e0998f7eca58"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2022-0006",
+      "file": "crates.io/RUSTSEC-2022-0006.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2022-0006",
+      "retrieved": "2026-12-11",
+      "sha256": "404f9a93349034b6abc0fbdc84e397da4590509d30deb3129f0e7799c849b316"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2022-0013",
+      "file": "crates.io/RUSTSEC-2022-0013.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2022-0013",
+      "retrieved": "2026-12-11",
+      "sha256": "9f53836e495f7c74a1d904310167b4bfc44d80e35082d4240599e6b1a9eeb8d8"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2022-0022",
+      "file": "crates.io/RUSTSEC-2022-0022.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2022-0022",
+      "retrieved": "2026-12-11",
+      "sha256": "c86c315bde2e0d82c92e0093b41f7ac14875d00dd63ca6bf7ea632001ae7d93f"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2022-0041",
+      "file": "crates.io/RUSTSEC-2022-0041.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2022-0041",
+      "retrieved": "2026-12-11",
+      "sha256": "db46350cb9f2639780e31f36049059dfb76cc2616812390def7953f7d8a00478"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2022-0069",
+      "file": "crates.io/RUSTSEC-2022-0069.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2022-0069",
+      "retrieved": "2026-12-11",
+      "sha256": "7fdaf0cac52f18f62f2125b94f115df2b7fc4a6fd2b113972922f7e6589a29d4"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2022-0072",
+      "file": "crates.io/RUSTSEC-2022-0072.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2022-0072",
+      "retrieved": "2026-12-11",
+      "sha256": "f4ea26cf3ef3407782d7ab558e3d8663949f8b97d8648ecdc22c9fc3ead0fb53"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2022-0078",
+      "file": "crates.io/RUSTSEC-2022-0078.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2022-0078",
+      "retrieved": "2026-12-11",
+      "sha256": "1c9573deb3e8e97e529f0b5fb4651247a8372c7c6c464c0b146b03c988244940"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2023-0005",
+      "file": "crates.io/RUSTSEC-2023-0005.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2023-0005",
+      "retrieved": "2026-12-11",
+      "sha256": "4caf36d2b7bee7f0d1f496887d9cfd24a1e4180888bd64ac02347128637edee9"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2023-0018",
+      "file": "crates.io/RUSTSEC-2023-0018.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2023-0018",
+      "retrieved": "2026-12-11",
+      "sha256": "5ba9692d5160f5424522a6bc26f23a383b6a6f8dc282ea64c999c34590fbdeb2"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2023-0034",
+      "file": "crates.io/RUSTSEC-2023-0034.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2023-0034",
+      "retrieved": "2026-12-11",
+      "sha256": "c1e46434106c26dc560e0aa6ced0918f7e639ba8e24b884e0837223b0489382c"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2023-0045",
+      "file": "crates.io/RUSTSEC-2023-0045.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2023-0045",
+      "retrieved": "2026-12-11",
+      "sha256": "50aafaf992256697f621e3d826a77b6dde61f0e60cae4442229de24dc14c2b18"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2023-0052",
+      "file": "crates.io/RUSTSEC-2023-0052.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2023-0052",
+      "retrieved": "2026-12-11",
+      "sha256": "4d88134624c9d697d7987fb316acd8cd5fd07728224458503a47b019aa88691e"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2023-0081",
+      "file": "crates.io/RUSTSEC-2023-0081.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2023-0081",
+      "retrieved": "2026-12-11",
+      "sha256": "06eb77e6b5875b557178bea8d4f335b9b466eb06c710f107cdb712f4d4fc9cdd"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2024-0003",
+      "file": "crates.io/RUSTSEC-2024-0003.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2024-0003",
+      "retrieved": "2026-12-11",
+      "sha256": "e8f0af8300eac348b2ccde5f2a45c58c7304b3fe0794547865bf3d804c6be7c9"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2024-0320",
+      "file": "crates.io/RUSTSEC-2024-0320.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2024-0320",
+      "retrieved": "2026-12-11",
+      "sha256": "ac73e95b3f64c8af99c746133a95019e10f655c641f611f5eab932171feabeb7"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2024-0332",
+      "file": "crates.io/RUSTSEC-2024-0332.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2024-0332",
+      "retrieved": "2026-12-11",
+      "sha256": "c31225edaaea321209210c5dc245c1e9ea9c68b3628b1d85d79f8c209fdb192f"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2024-0336",
+      "file": "crates.io/RUSTSEC-2024-0336.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2024-0336",
+      "retrieved": "2026-12-11",
+      "sha256": "034581ca88bc589f971111411df7b9d1c3198762c75d30b4b11d0de841c101dc"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2024-0370",
+      "file": "crates.io/RUSTSEC-2024-0370.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2024-0370",
+      "retrieved": "2026-12-11",
+      "sha256": "1dd1243834e553455a26af2a40dc5334d4097f3ac70082b5c2f16179db9cc723"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2024-0375",
+      "file": "crates.io/RUSTSEC-2024-0375.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2024-0375",
+      "retrieved": "2026-12-11",
+      "sha256": "e07550083cdb33ec30952849dd47010f178618815b06c895cf2c619fea0f159e"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2024-0421",
+      "file": "crates.io/RUSTSEC-2024-0421.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2024-0421",
+      "retrieved": "2026-12-11",
+      "sha256": "4076535d73f2d535728a7686ece3e5a68b1a868e337475c73ee53a803e47d610"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2025-0009",
+      "file": "crates.io/RUSTSEC-2025-0009.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2025-0009",
+      "retrieved": "2026-12-11",
+      "sha256": "bb849d9786a75300670b49824bf3597854b02047bca6bb90cbe5da456d109ded"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2025-0010",
+      "file": "crates.io/RUSTSEC-2025-0010.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2025-0010",
+      "retrieved": "2026-12-11",
+      "sha256": "b5f4014f63b2ca74ab3e8319b2ec8aee38e99b6808f052830f7be4f5545190bf"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2025-0023",
+      "file": "crates.io/RUSTSEC-2025-0023.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2025-0023",
+      "retrieved": "2026-12-11",
+      "sha256": "09edd55f28b975afe80d537d8d329c8f21349742ac7262ae92c6fda585a0fd12"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2025-0056",
+      "file": "crates.io/RUSTSEC-2025-0056.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2025-0056",
+      "retrieved": "2026-12-11",
+      "sha256": "668454c25afbe69103ea1249d55e90be173761f42c3299b9c49fee8d3091263b"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2025-0071",
+      "file": "crates.io/RUSTSEC-2025-0071.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2025-0071",
+      "retrieved": "2026-12-11",
+      "sha256": "dc3cd7b6f08f0109a452db9c085fee739d98dc2e0d8e61a11c86e0fb93b647f5"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2025-0074",
+      "file": "crates.io/RUSTSEC-2025-0074.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2025-0074",
+      "retrieved": "2026-12-11",
+      "sha256": "45e7f757cf8c62cd3353c8fe9881718f678d14dfcd1057389a6a12e502c0b667"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2025-0075",
+      "file": "crates.io/RUSTSEC-2025-0075.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2025-0075",
+      "retrieved": "2026-12-11",
+      "sha256": "9a8bfe0ce68a9c0c2508670d6abecc631a0319232d3e9b6ec427762ccbd29ed9"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2025-0080",
+      "file": "crates.io/RUSTSEC-2025-0080.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2025-0080",
+      "retrieved": "2026-12-11",
+      "sha256": "208583ff18e121017534de279c28427fa11f3bdeb55640386fe644af892d1d2f"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2025-0081",
+      "file": "crates.io/RUSTSEC-2025-0081.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2025-0081",
+      "retrieved": "2026-12-11",
+      "sha256": "2d05a4bcc8df250ffa78812a7a2c176bd8023861750fb592aec1667be3c32b0f"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2025-0098",
+      "file": "crates.io/RUSTSEC-2025-0098.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2025-0098",
+      "retrieved": "2026-12-11",
+      "sha256": "eeae4531a62b5d2b59072983f04668f777138c2a9a1e39328faa3c8b212b2509"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2025-0104",
+      "file": "crates.io/RUSTSEC-2025-0104.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2025-0104",
+      "retrieved": "2026-12-11",
+      "sha256": "748934636e71438b6ac9aa510b613f31fa13cd61614d269eb5d155e232fde98c"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2025-0141",
+      "file": "crates.io/RUSTSEC-2025-0141.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2025-0141",
+      "retrieved": "2026-12-11",
+      "sha256": "3404fcd9bc7c941715ce1ddef5275043ceabc978561545838dcd31ed58b0b7bc"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0097",
+      "file": "crates.io/RUSTSEC-2026-0097.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0097",
+      "retrieved": "2026-12-11",
+      "sha256": "882351d4ec64fb2c478e86d4a9fcc6b67c02e4b61aff3610284ee5d5d8931e85"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0116",
+      "file": "crates.io/RUSTSEC-2026-0116.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0116",
+      "retrieved": "2026-12-11",
+      "sha256": "3b4f26d66f7635f13967a5b69d45201d67c7b942babf5115ff38ba0657dd83f6"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0117",
+      "file": "crates.io/RUSTSEC-2026-0117.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0117",
+      "retrieved": "2026-12-11",
+      "sha256": "509afa95e3f728550c94482b7763308d2b06351764e1e8ef599b34d68d737f8d"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0193",
+      "file": "crates.io/RUSTSEC-2026-0193.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0193",
+      "retrieved": "2026-12-11",
+      "sha256": "ce6abc5a06f139aae9b70dc92ee0a9d45383cf8e2c049a5b447455c2a3128f68"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0213",
+      "file": "crates.io/RUSTSEC-2026-0213.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0213",
+      "retrieved": "2026-12-11",
+      "sha256": "fbbe72397cccaf7ed3d731e503e791fdce0aa8fb27a7af5d8375a05bf1071c3d"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0258",
+      "file": "crates.io/RUSTSEC-2026-0258.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0258",
+      "retrieved": "2026-12-11",
+      "sha256": "346f02b2ea68da7f2cf98f904c83dd8babae62d684e4ce90a827363cf8575177"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0349",
+      "file": "crates.io/RUSTSEC-2026-0349.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0349",
+      "retrieved": "2026-12-11",
+      "sha256": "8ac73e6285d29ff2efe75b7870bc6511b3254d42be840c38c74446c3c3ee4947"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0373",
+      "file": "crates.io/RUSTSEC-2026-0373.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0373",
+      "retrieved": "2026-12-11",
+      "sha256": "0e87e365e1ddda1297638d18af2364e85c9e3485f3bdc81eb657998ff22cd8d6"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0381",
+      "file": "crates.io/RUSTSEC-2026-0381.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0381",
+      "retrieved": "2026-12-11",
+      "sha256": "2e06465a598b7b2170c4baca6a0e22b11cea28461e6deb6cf1ce95f5363bf311"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0441",
+      "file": "crates.io/RUSTSEC-2026-0441.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0441",
+      "retrieved": "2026-12-11",
+      "sha256": "eca5e74d8671d009a21e29951a643e9636bc316da843b794732d100cf3fc34f3"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0533",
+      "file": "crates.io/RUSTSEC-2026-0533.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0533",
+      "retrieved": "2026-12-11",
+      "sha256": "22a8adc9693cf2b408f54b4881768848f9d34c376a61682ac16b31fc86959e06"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0543",
+      "file": "crates.io/RUSTSEC-2026-0543.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0543",
+      "retrieved": "2026-12-11",
+      "sha256": "e58feb158c650d4669474ce6763eba75e8dfe60bdeaa8a85cc93323aabe0837c"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0555",
+      "file": "crates.io/RUSTSEC-2026-0555.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0555",
+      "retrieved": "2026-12-11",
+      "sha256": "e69b666f6e8d79b86e1d47a32f54d1c2468ef5c55a7cbb0f119af2612e6e9532"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0592",
+      "file": "crates.io/RUSTSEC-2026-0592.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0592",
+      "retrieved": "2026-12-11",
+      "sha256": "57e2fae7e3ce26a41ba53690e6d6780f0ba77a681625549b30c90bfece3dcb97"
+    },
+    {
+      "ecosystem": "crates.io",
+      "id": "RUSTSEC-2026-0650",
+      "file": "crates.io/RUSTSEC-2026-0650.json",
+      "source_url": "https://api.osv.dev/v1/vulns/RUSTSEC-2026-0650",
+      "retrieved": "2026-12-11",
+      "sha256": "44070058610f9c05634e343bc9f7c90f23acd324c162ed2e4d0fe09daa7be3a9"
     },
     {
       "ecosystem": "npm",
