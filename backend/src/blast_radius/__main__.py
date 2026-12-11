@@ -8,15 +8,16 @@ import sys
 from pathlib import Path
 
 from blast_radius.config import Settings
-from blast_radius.db.repo import Repository
+from blast_radius.db.repo import Repository, StoreCounts
 from blast_radius.db.worker import DbWorker
 from blast_radius.errors import RepositoryError, StoreLocked
-from blast_radius.ingest.pipeline import AdvisoryImportReport, import_advisories
+from blast_radius.ingest.pipeline import AdvisoryImportReport, import_advisories, reseed
 
 COMMANDS = ("serve", "reset", "reseed", "import-advisories", "bench", "dump")
 
 EXIT_USAGE = 2
 EXIT_LOCKED = 3
+DEFAULT_DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 RESEED_COMMAND = "uv run python -m blast_radius reseed"
 
 
@@ -34,6 +35,13 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--read-only", action="store_true", help="open the store read-only")
             p.add_argument("--host", default="127.0.0.1", help="bind address")
             p.add_argument("--port", type=int, default=8000, help="bind port")
+        elif name in ("reset", "reseed"):
+            p = sub.add_parser(
+                name, help="rebuild the store" if name == "reseed" else "empty the store"
+            )
+            p.add_argument("--store", required=True, help="path to the Relate store file")
+            if name == "reseed":
+                p.add_argument("--data-dir", default=str(DEFAULT_DATA_DIR), help="data directory")
         else:
             sub.add_parser(name, help=f"{name} (not implemented yet)")
     return parser
@@ -84,6 +92,61 @@ def _cmd_import_advisories(store: str, directory: str) -> int:
     return 0
 
 
+def _delete_store(store: str) -> None:
+    path = Path(store)
+    if path.is_dir():
+        raise IsADirectoryError(f"store path is a directory: {store}")
+    path.unlink(missing_ok=True)
+
+
+async def _reset(store: str, data_dir: Path | None) -> tuple[StoreCounts, int]:
+    _delete_store(store)
+    repo = await Repository.open(store)
+    try:
+        await repo.ensure_schema()
+        skipped = 0
+        if data_dir is not None:
+            skipped = len((await reseed(repo, data_dir)).advisories.skipped)
+        return await repo.counts(), skipped
+    finally:
+        await repo.close()
+
+
+def _format_counts(counts: StoreCounts) -> str:
+    nodes = ", ".join(f"{k}={v}" for k, v in sorted(counts.nodes.items()))
+    rels = ", ".join(f"{k}={v}" for k, v in sorted(counts.relationships.items()))
+    return (
+        f"nodes: {counts.total_nodes} ({nodes})\n"
+        f"relationships: {counts.total_relationships} ({rels})"
+    )
+
+
+def _cmd_reset(args: argparse.Namespace) -> int:
+    try:
+        counts, _ = asyncio.run(_reset(args.store, None))
+    except (OSError, RepositoryError) as exc:
+        print(f"error: cannot reset store '{_clean(args.store)}': {_clean(exc)}", file=sys.stderr)
+        return EXIT_USAGE
+    print(_format_counts(counts))
+    return 0
+
+
+def _cmd_reseed(args: argparse.Namespace) -> int:
+    data_dir = Path(args.data_dir)
+    if not (data_dir / "seeds" / "manifest.json").is_file():
+        print(f"error: seed manifest not found under '{_clean(data_dir)}'", file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        counts, skipped = asyncio.run(_reset(args.store, data_dir))
+    except (OSError, RepositoryError) as exc:
+        print(f"error: cannot reseed store '{_clean(args.store)}': {_clean(exc)}", file=sys.stderr)
+        return EXIT_USAGE
+    print(_format_counts(counts))
+    if skipped:
+        print(f"skipped advisory files: {skipped}")
+    return 0
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -105,9 +168,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     try:
         worker = DbWorker(path, read_only=settings.read_only).start()
     except StoreLocked:
-        print(
-            f"error: store '{_clean(path)}' is locked by another process.", file=sys.stderr
-        )
+        print(f"error: store '{_clean(path)}' is locked by another process.", file=sys.stderr)
         return EXIT_LOCKED
     except RepositoryError as exc:
         print(
@@ -129,6 +190,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "import-advisories":
         return _cmd_import_advisories(args.store, args.dir)
+    if args.command == "reset":
+        return _cmd_reset(args)
+    if args.command == "reseed":
+        return _cmd_reseed(args)
     if args.command == "serve":
         return _cmd_serve(args)
     print(f"'{args.command}' is not implemented yet", file=sys.stderr)
