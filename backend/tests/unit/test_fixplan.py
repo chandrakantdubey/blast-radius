@@ -92,3 +92,10 @@ def test_canonical_json_is_order_independent_and_compact() -> None:
     b = canonical_json(plan(list(reversed(atoms))))
     assert a == b
     assert ", " not in a and ": " not in a
+
+
+def test_repeat_plan_is_byte_identical_and_disclaimer_present_when_empty() -> None:
+    atoms = [_atom("svc-a", "GHSA-1"), _atom("svc-b", "GHSA-1")]
+    assert canonical_json(plan(atoms)) == canonical_json(plan(atoms))
+    empty = plan([])
+    assert empty["steps"] == [] and empty["disclaimer"] == DISCLAIMER

@@ -84,6 +84,7 @@ def test_plan_is_byte_stable_and_clears_shared_package(tmp_path: Path) -> None:
         assert first.content == second.content
         body = first.json()
         assert body["scope"] == "all"
+        assert "not provably minimal" in body["disclaimer"]
         assert body["total_pairs"] == 3
         assert len(body["steps"]) == 1
         step = body["steps"][0]
