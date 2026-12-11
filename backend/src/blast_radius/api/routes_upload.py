@@ -58,7 +58,7 @@ async def upload_lockfile(
     name: Annotated[str, Path(pattern=SERVICE_NAME)],
     repo: Annotated[Repository, Depends(get_repo)],
     settings: Annotated[Settings, Depends(get_settings)],
-    format: Annotated[Literal["npm", "pip"], Query()],
+    format: Annotated[Literal["npm", "pip", "cargo", "uv", "poetry"], Query()],
     filename: Annotated[str | None, Query(max_length=128)] = None,
     force: bool = False,
 ) -> ImportResult:

@@ -6,6 +6,7 @@ import { GraphView } from "./components/GraphView";
 import { Legend } from "./components/Legend";
 import { FixPlanPanel, InspectPanel, PathList, ServiceTable } from "./components/Panels";
 import { ImportForm } from "./components/ImportForm";
+import { CompareView, SharedExposureView } from "./components/Overlap";
 import { AdvisoryList, SearchBox, ServiceList } from "./components/Sidebar";
 import { SeverityBadge } from "./components/SeverityBadge";
 import { Empty, ErrorView, Loading } from "./components/StateViews";
@@ -131,6 +132,24 @@ export default function App() {
       <main className="layout">
         <aside className="left" aria-label="Navigation">
           <SearchBox onSelect={select} />
+          <nav className="views" aria-label="Views">
+            {(["shared", "compare"] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                className={`row ${selection?.kind === k ? "active" : ""}`}
+                aria-pressed={selection?.kind === k}
+                onClick={() => select({ kind: k })}
+              >
+                <span className="row-main">
+                  <span className="row-title">{k === "shared" ? "Shared exposure" : "Compare services"}</span>
+                  <span className="row-sub">
+                    {k === "shared" ? "Advisories that reach several services" : "Dependency overlap of two services"}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </nav>
           <section>
             <h2>Services</h2>
             <ServiceList selection={selection} onSelect={select} />
@@ -155,7 +174,15 @@ export default function App() {
               <span>Pick an advisory to see every service it reaches and the dependency path.</span>
               <span>Pick a service to see its exposures, most severe first.</span>
               <span>Pick a fix step on the right to see which paths that upgrade removes.</span>
+              <span>Open Shared exposure to see the advisories that reach several services at once.</span>
             </Empty>
+          )}
+
+          {selection?.kind === "shared" && (
+            <SharedExposureView onSelectAdvisory={(id) => select({ kind: "advisory", id })} />
+          )}
+          {selection?.kind === "compare" && services.data && (
+            <CompareView services={services.data.map((s) => s.name)} />
           )}
 
           {selection?.kind === "service" && (

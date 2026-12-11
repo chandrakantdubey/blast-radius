@@ -158,3 +158,31 @@ export interface ImportResult {
   advisory_matches: number;
   unmatched: Record<string, string>[];
 }
+
+export interface SharedService {
+  service: string;
+  path_length: number;
+  package: AffectedVersion;
+}
+
+export interface SharedExposureEntry {
+  advisory_id: string;
+  summary: string;
+  severity: Severity;
+  service_count: number;
+  services: SharedService[];
+}
+
+export interface SharedExposureResponse {
+  min_services: number;
+  entries: SharedExposureEntry[];
+}
+
+export interface ComparisonResponse {
+  a: string;
+  b: string;
+  jaccard: number;
+  shared: AffectedVersion[];
+  only_a: AffectedVersion[];
+  only_b: AffectedVersion[];
+}

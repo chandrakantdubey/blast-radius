@@ -5,10 +5,15 @@ from pathlib import Path
 
 from blast_radius.ingest.npm_lock import parse_package_lock
 from blast_radius.ingest.pip_requirements import parse_requirements
+from blast_radius.ingest.toml_locks import parse_cargo_lock
 
 SEEDS = Path(__file__).resolve().parents[3] / "data" / "seeds"
 ALLOWED = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"}
-PARSERS = {"npm-lock": parse_package_lock, "pip": parse_requirements}
+PARSERS = {
+    "npm-lock": parse_package_lock,
+    "pip": parse_requirements,
+    "cargo-lock": parse_cargo_lock,
+}
 
 
 def _manifest() -> dict:

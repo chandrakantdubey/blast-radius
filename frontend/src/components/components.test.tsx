@@ -185,3 +185,49 @@ describe("pathsFromAdvisory", () => {
     ]);
   });
 });
+
+describe("Overlap views", () => {
+  it("lists shared advisories with their services, most services first", async () => {
+    const { SharedExposureView } = await import("./Overlap");
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          min_services: 2,
+          entries: [
+            {
+              advisory_id: "ADV-9",
+              summary: "shared thing",
+              severity: "HIGH",
+              service_count: 2,
+              services: [
+                { service: "a", path_length: 1, package: { ecosystem: "npm", name: "x", version: "1" } },
+                { service: "b", path_length: 3, package: { ecosystem: "npm", name: "x", version: "1" } },
+              ],
+            },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
+    const onSelect = vi.fn();
+    render(withQuery(<SharedExposureView onSelectAdvisory={onSelect} />));
+    const link = await screen.findByRole("button", { name: "ADV-9" });
+    expect(screen.getByText("(3 hops)")).toBeInTheDocument();
+    fireEvent.click(link);
+    expect(onSelect).toHaveBeenCalledWith("ADV-9");
+  });
+
+  it("shows the Jaccard similarity and the three sets", async () => {
+    const { CompareView } = await import("./Overlap");
+    const v = (name: string) => ({ ecosystem: "npm", name, version: "1" });
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ a: "a", b: "b", jaccard: 0.333, shared: [v("s")], only_a: [v("x")], only_b: [v("y")] }), {
+        status: 200,
+      }),
+    );
+    render(withQuery(<CompareView services={["a", "b"]} />));
+    expect(await screen.findByText("0.333")).toBeInTheDocument();
+    expect(screen.getByText("s@1")).toBeInTheDocument();
+    expect(screen.getByText("y@1")).toBeInTheDocument();
+  });
+});

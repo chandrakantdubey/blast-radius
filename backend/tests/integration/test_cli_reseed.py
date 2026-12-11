@@ -28,5 +28,5 @@ def test_reseed_twice_gives_same_counts(tmp_path: Path) -> None:
     second = _run("reseed", "--store", str(tmp_path / "b.rl"))
     assert first.returncode == 0, first.stderr
     assert "relationships:" in first.stdout
-    assert "Service=5" in first.stdout
+    assert "Service=6" in first.stdout
     assert first.stdout == second.stdout

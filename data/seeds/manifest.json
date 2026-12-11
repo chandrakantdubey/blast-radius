@@ -3,6 +3,32 @@
   "retrieved": "2026-12-11",
   "projects": [
     {
+      "project": "couchdb-fauxton",
+      "format": "npm-lock",
+      "file": "package-lock.json",
+      "url": "https://github.com/apache/couchdb-fauxton",
+      "source_path": "package-lock.json",
+      "ref": "v1.2.9",
+      "commit_sha": "5c3a2ce541c15f99ceeb426444356e5a78149f6a",
+      "license": "Apache-2.0",
+      "retrieved": "2026-12-11",
+      "sha256": "bfe387e70553075cbc40018aa27c5d9cbc179e30b353fff25835314fe97c0d13",
+      "raw_url": "https://raw.githubusercontent.com/apache/couchdb-fauxton/5c3a2ce541c15f99ceeb426444356e5a78149f6a/package-lock.json"
+    },
+    {
+      "project": "defectdojo",
+      "format": "pip",
+      "file": "requirements.txt",
+      "url": "https://github.com/DefectDojo/django-DefectDojo",
+      "source_path": "requirements.txt",
+      "ref": "2.0.0",
+      "commit_sha": "6e0254c6c524ee65ca05a12191bfc1c5ec73453c",
+      "license": "BSD-3-Clause",
+      "retrieved": "2026-12-11",
+      "sha256": "5604c10ec22ccb07adebfb7d69dbbd7894cee543b6b5d31a04a04f8eaa1605df",
+      "raw_url": "https://raw.githubusercontent.com/DefectDojo/django-DefectDojo/6e0254c6c524ee65ca05a12191bfc1c5ec73453c/requirements.txt"
+    },
+    {
       "project": "nodegoat",
       "format": "npm-lock",
       "file": "package-lock.json",
@@ -29,19 +55,6 @@
       "raw_url": "https://raw.githubusercontent.com/mozilla/pdf.js/172ccdbe5b4b0e3f77e37749b4e87bb00a087daf/package-lock.json"
     },
     {
-      "project": "couchdb-fauxton",
-      "format": "npm-lock",
-      "file": "package-lock.json",
-      "url": "https://github.com/apache/couchdb-fauxton",
-      "source_path": "package-lock.json",
-      "ref": "v1.2.9",
-      "commit_sha": "5c3a2ce541c15f99ceeb426444356e5a78149f6a",
-      "license": "Apache-2.0",
-      "retrieved": "2026-12-11",
-      "sha256": "bfe387e70553075cbc40018aa27c5d9cbc179e30b353fff25835314fe97c0d13",
-      "raw_url": "https://raw.githubusercontent.com/apache/couchdb-fauxton/5c3a2ce541c15f99ceeb426444356e5a78149f6a/package-lock.json"
-    },
-    {
       "project": "warehouse",
       "format": "pip",
       "file": "requirements.txt",
@@ -55,17 +68,17 @@
       "raw_url": "https://raw.githubusercontent.com/pypi/warehouse/75061540e6ab5aae3f8758b569e926b6355abea8/requirements/main.txt"
     },
     {
-      "project": "defectdojo",
-      "format": "pip",
-      "file": "requirements.txt",
-      "url": "https://github.com/DefectDojo/django-DefectDojo",
-      "source_path": "requirements.txt",
-      "ref": "2.0.0",
-      "commit_sha": "6e0254c6c524ee65ca05a12191bfc1c5ec73453c",
-      "license": "BSD-3-Clause",
+      "project": "zola",
+      "format": "cargo-lock",
+      "file": "Cargo.lock",
+      "url": "https://github.com/getzola/zola",
+      "source_path": "Cargo.lock",
+      "ref": "v0.12.0",
+      "commit_sha": "2d1c95432290478547316522d1f9219ac38e5b13",
+      "license": "MIT",
       "retrieved": "2026-12-11",
-      "sha256": "5604c10ec22ccb07adebfb7d69dbbd7894cee543b6b5d31a04a04f8eaa1605df",
-      "raw_url": "https://raw.githubusercontent.com/DefectDojo/django-DefectDojo/6e0254c6c524ee65ca05a12191bfc1c5ec73453c/requirements.txt"
+      "sha256": "63d061b997ae76d14ff1d2c51ba8421321835d1bf56dcf4f9bcf8ef16d1bbb59",
+      "raw_url": "https://raw.githubusercontent.com/getzola/zola/2d1c95432290478547316522d1f9219ac38e5b13/Cargo.lock"
     }
   ]
 }

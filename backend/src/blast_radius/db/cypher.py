@@ -206,3 +206,9 @@ ADVISORY_FIXED_VERSIONS = (  # Q-R4: fixed versions per affected Package of one 
     "MATCH (a:Advisory {id:$id})-[ap:AFFECTS]->(p:Package) "
     "RETURN p.ecosystem AS eco, p.name AS name, ap.fixed AS fixed ORDER BY eco, name"
 )
+
+SERVICE_EDGES = (  # Q-R7: a service's own dependency edges (Req 12); reachability in Python
+    "MATCH (a)-[r:USES_VERSION|DEPENDS_ON {via:$svc}]->(v:PackageVersion) "
+    "RETURN labels(a)[0] AS src_label, a.key AS src, v.key AS dst, v.ecosystem AS eco, "
+    "v.name AS name, v.version AS version"
+)

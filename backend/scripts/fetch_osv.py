@@ -19,14 +19,21 @@ from pathlib import Path
 
 from blast_radius.ingest.npm_lock import parse_package_lock
 from blast_radius.ingest.pip_requirements import parse_requirements
+from blast_radius.ingest.toml_locks import parse_cargo_lock, parse_poetry_lock, parse_uv_lock
 
 ROOT = Path(__file__).resolve().parents[2]
 SEEDS = ROOT / "data" / "seeds"
 OUT = ROOT / "data" / "osv"
 API = "https://api.osv.dev"
 BATCH_SIZE = 500
-ECOSYSTEMS = {"npm": "npm", "pypi": "PyPI"}
-PARSERS = {"npm-lock": parse_package_lock, "pip": parse_requirements}
+ECOSYSTEMS = {"npm": "npm", "pypi": "PyPI", "crates.io": "crates.io"}
+PARSERS = {
+    "npm-lock": parse_package_lock,
+    "pip": parse_requirements,
+    "cargo-lock": parse_cargo_lock,
+    "uv-lock": parse_uv_lock,
+    "poetry-lock": parse_poetry_lock,
+}
 LICENSE_NOTE = (
     "OSV.dev aggregates open source vulnerability records. GitHub Advisory Database records are "
     "licensed CC-BY 4.0 (https://github.com/github/advisory-database); other sources keep their "
@@ -91,7 +98,21 @@ def find_vuln_ids(targets: list[tuple[str, str, str]]) -> dict[str, set[str]]:
 
 
 def main() -> int:
+    # Records already in the snapshot are kept as they are unless --refresh is given, so adding a
+    # seed does not silently change advisories the committed store was built from.
+    refresh = "--refresh" in sys.argv[1:]
+    old_manifest = OUT / "manifest.json"
+    previous = (
+        {f["file"]: f for f in json.loads(old_manifest.read_text())["files"]}
+        if old_manifest.is_file() and not refresh
+        else {}
+    )
+    only = None
+    if "--only" in sys.argv[1:]:
+        only = sys.argv[sys.argv.index("--only") + 1]
     targets = seed_package_versions()
+    if only:
+        targets = [t for t in targets if t[0] == only]
     print(f"{len(targets)} seed package versions", file=sys.stderr)
     ids = find_vuln_ids(targets)
     retrieved = datetime.now(UTC).strftime("%Y-%m-%d")
@@ -102,8 +123,12 @@ def main() -> int:
             if vid in seen:  # same advisory found under two ecosystems: keep the first copy
                 continue
             seen[vid] = eco
-            record = _request(f"/v1/vulns/{vid}")
             path = OUT / eco / f"{vid}.json"
+            kept = previous.get(f"{eco}/{vid}.json")
+            if kept and path.is_file():
+                files.append(kept)
+                continue
+            record = _request(f"/v1/vulns/{vid}")
             path.parent.mkdir(parents=True, exist_ok=True)
             text = json.dumps(record, indent=2, sort_keys=True, ensure_ascii=False)
             data = (text + "\n").encode()
@@ -118,13 +143,17 @@ def main() -> int:
                     "sha256": hashlib.sha256(data).hexdigest(),
                 }
             )
+    if only:  # keep every record of the other ecosystems untouched
+        files = [f for f in previous.values() if f["ecosystem"] != only] + files
+        files.sort(key=lambda f: (f["ecosystem"], f["id"]))
     manifest = {
-        "retrieved": retrieved,
+        "retrieved": max(f["retrieved"] for f in files) if files else retrieved,
         "source": "OSV.dev",
         "source_url": API,
         "query_url": f"{API}/v1/querybatch",
         "license": LICENSE_NOTE,
-        "queried_package_versions": len(targets),
+        "queried_package_versions": len(targets)
+        + (json.loads(old_manifest.read_text()).get("queried_package_versions", 0) if only else 0),
         "files": files,
     }
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

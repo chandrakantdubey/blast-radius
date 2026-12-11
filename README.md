@@ -7,7 +7,9 @@ from Cypher on an embedded [Relate](https://relatedb.ai) graph. It needs no LLM 
 
 ![Tracing GHSA-c6wh-w8c3-cv3g (glob) through three services, with one path highlighted](docs/images/advisory-trace.png)
 
-![Fix step 20: one brace-expansion pin removes paths in three services](docs/images/fix-plan.png)
+![Fix step 21: one brace-expansion pin removes paths in three services](docs/images/fix-plan.png)
+
+![Shared exposure: advisories ordered by how many services they reach](docs/images/shared-exposure.png)
 
 ## Use case
 
@@ -18,6 +20,8 @@ first questions are:
    in the tree?
 2. **How does it get in?** Which dependency chain pulls it in, so we know whose code to change?
 3. **What do we fix first?** Which upgrade clears the most advisories across the most services?
+4. **What is systemic?** Which advisories reach many services at once, and how much do two
+   services' dependency trees overlap?
 
 Scanners usually answer the first question with a flat list per repository. The second and third
 questions are graph questions: transitive paths, versions shared across services, and fixes that
@@ -34,14 +38,14 @@ reached from several services is shared exposure, and one upgrade there removes 
 
 ## How it uses Relate
 
-- **Mode: single file** (`data/demo.rl`, about 7.5 MB).
+- **Mode: single file** (`data/demo.rl`, about 8.2 MB).
 - **Why this mode:** the whole graph is one file you can commit, copy, inspect with
   `relate info -d data/demo.rl`, and open read-only for a demo. Nothing has to run except the app.
   An in-memory store would lose the graph on exit, and a directory store adds many files without a
   benefit for one writer.
-- **What the graph models:** 5 real services (unmodified lockfiles from public projects), 2,900
-  installed package versions, 2,019 packages and 812 real OSV advisories: 5,736 nodes and 12,287
-  relationships. See [docs/data-model.md](docs/data-model.md).
+- **What the graph models:** 6 real services in three ecosystems (unmodified npm, PyPI and Cargo
+  lockfiles from public projects), 3,200 installed package versions, 2,310 packages and 934 real OSV
+  advisories: 6,450 nodes and 13,648 relationships. See [docs/data-model.md](docs/data-model.md).
 - **Embedded, in process:** the `relate-db` Python package runs inside the FastAPI process. There
   is no database server.
 
@@ -50,6 +54,7 @@ reached from several services is shared exposure, and one upgrade there removes 
 | Cypher with parameters only | every statement in `backend/src/blast_radius/db/cypher.py`; an AST test rejects string-built Cypher (`tests/unit/test_security.py`) |
 | Uniqueness constraints and MERGE (idempotent imports) | `SCHEMA_DDL` in `db/cypher.py`, `Repository.import_lockfile` / `import_advisory` in `db/repo.py` |
 | `shortestPath` with a relationship predicate | `EXPOSURE_FOR_ADVISORY` and `SERVICE_EXPOSURES` (Q-R1, Q-R3) in `db/cypher.py` |
+| Service-scoped edge scans for reachability (comparison) | `SERVICE_EDGES` (Q-R7) in `db/cypher.py`, `services/overlap.py` |
 | Bounded variable-length paths with a cycle filter | `PATH_QUERIES` (Q-R2) in `db/cypher.py`, `Repository.all_paths` |
 | Full-text index and `SEARCH` with BM25 score | `advisory_ft`, `package_ft`, `SEARCH_ADVISORIES` / `SEARCH_PACKAGES`, `Repository.search` |
 | Transactions with rollback | `DbWorker` in `db/worker.py` (one transaction per import) |
@@ -71,7 +76,8 @@ cd backend && uv run python -m blast_radius serve --store ../data/demo.rl --read
 
 Open <http://127.0.0.1:8000>. The demo store is already loaded, so no import step is needed.
 
-**A first result:** type `glob` in the search box, press Enter and pick `GHSA-c6wh-w8c3-cv3g`. The
+**A first result:** click **Shared exposure** to see the advisories that reach several services.
+Then type `glob` in the search box, press Enter and pick `GHSA-c6wh-w8c3-cv3g`. The
 graph shows the three services it reaches. Open **Paths** and click a path to highlight it. Then
 open **Fix plan** and click a step to see which paths that upgrade removes. Click a service on the
 left for its exposures, most severe first.
@@ -86,14 +92,15 @@ curl -X POST -H 'Content-Type: application/octet-stream' --data-binary @package-
   "http://127.0.0.1:8000/api/services/my-api/lockfile?format=npm&filename=package-lock.json"
 ```
 
-`format` is `npm` (`package-lock.json` v2/v3) or `pip` (pinned `requirements.txt`). The new
+`format` is `npm` (`package-lock.json` v2/v3), `pip` (pinned `requirements.txt`), `uv` (`uv.lock`),
+`poetry` (`poetry.lock`) or `cargo` (`Cargo.lock`). The new
 service appears in the service list.
 
 ### Rebuild the store from source data
 
 ```bash
 cd backend
-uv run python -m blast_radius reseed --store ../data/demo.rl   # offline, about 12 s
+uv run python -m blast_radius reseed --store ../data/demo.rl   # offline, under 15 s
 ```
 
 `reseed` imports the OSV snapshot and the seed lockfiles with a fixed timestamp. Two rebuilds give
@@ -109,8 +116,8 @@ Optional environment variables are listed in [.env.example](.env.example): `BR_S
 | Path | What it is |
 |---|---|
 | `data/demo.rl` | The persistent Relate store (single file). Open it with `relate info -d data/demo.rl` or the queries in [docs/judge-queries.md](docs/judge-queries.md). Stop the server first; Relate allows one writer per store. |
-| `data/osv/` | 812 OSV advisory records (npm and PyPI), fetched from `api.osv.dev` on 2026-12-11 for the exact versions in the seeds. Provenance and sha256 per file in `data/osv/manifest.json`. |
-| `data/seeds/` | 5 unmodified lockfiles from public projects (OWASP NodeGoat, Mozilla pdf.js, Apache CouchDB Fauxton, PyPI Warehouse, DefectDojo) with commit sha, license and sha256 in `data/seeds/manifest.json`. |
+| `data/osv/` | 934 OSV advisory records (npm, PyPI and crates.io), fetched from `api.osv.dev` on 2026-12-11 for the exact versions in the seeds. Provenance and sha256 per file in `data/osv/manifest.json`. |
+| `data/seeds/` | 6 unmodified lockfiles from public projects (OWASP NodeGoat, Mozilla pdf.js, Apache CouchDB Fauxton, PyPI Warehouse, DefectDojo, zola) with commit sha, license and sha256 in `data/seeds/manifest.json`. |
 
 All data is real public data. The services are open-source projects at older releases, chosen
 so the demo has exposure to show. These are historical snapshots, not the projects' current state.
@@ -124,7 +131,9 @@ so the demo has exposure to show. These are historical snapshots, not the projec
 | `GET /api/services`, `GET /api/services/{name}/exposures` | Services with provenance; one service's exposures ordered by severity, path length, advisory |
 | `GET /api/fix-plan[?service=]` | Greedy upgrade plan with per-step services, removed paths and cleared advisories |
 | `GET /api/search?q=&limit=1..50` | Full-text hits over advisories and packages |
-| `POST /api/services/{name}/lockfile?format=npm\|pip` | Import or replace a service's lockfile (raw body, at most 5 MiB) |
+| `GET /api/shared-exposure?min_services=1..` | Advisories ordered by how many services they reach, with each service's affected version |
+| `GET /api/compare?a=&b=` | Package versions reachable from both, only the first, only the second; Jaccard similarity |
+| `POST /api/services/{name}/lockfile?format=npm\|pip\|uv\|poetry\|cargo` | Import or replace a service's lockfile (raw body, at most 5 MiB) |
 | `GET /api/health`, `GET /api/stats` | Version, store name, read-only flag; node and relationship counts |
 
 Errors always have the shape `{"error": {"code", "message", "details"}}`.
@@ -148,12 +157,12 @@ Measured on the development laptop (Intel i5-10210U, 8 GB RAM, Fedora, relate-db
 - On the full demo store, `tests/integration/test_demo_store.py` asserts exposure p95 under 1 s and
   fix plan p95 under 2 s over 30 runs. The slowest advisory (`GHSA-c6wh-w8c3-cv3g`, 15 rows) takes
   about 0.02 s after an `EXISTS` pre-filter; it took 3.1 s without it.
-- `reseed` of the full store: about 12 s.
+- `reseed` of the full store: 6 to 12 s.
 
 ## Testing
 
 ```bash
-cd backend && uv run ruff check && uv run pytest -q          # 325 tests, real Relate, about 2 min
+cd backend && uv run ruff check && uv run pytest -q          # 348 tests, real Relate, about 2 min
 cd frontend && npm run lint && npm run test -- --run         # Vitest unit and component tests
 cd frontend && npm run build && npx playwright test          # end-to-end on a copy of data/demo.rl
 ```
@@ -181,8 +190,9 @@ pull request. Integration tests use the real Relate engine; nothing mocks the da
 - Only advisories in the committed OSV snapshot are known. Nothing is fetched at run time.
 - Exposure means "the affected version is installed". It does not check whether vulnerable code is
   reachable or called.
-- Supported inputs: npm `package-lock.json` v2/v3 and pinned `requirements.txt`. Cargo, uv and
-  poetry lockfiles are not implemented.
+- `poetry.lock` does not record which packages the project asks for, so for Poetry services the
+  roots of the dependency graph stand in for the direct dependencies.
+- Yarn and pnpm lockfiles, `go.sum` and Maven are not supported.
 - One writer per store: stop the server before opening `data/demo.rl` writable with another tool.
 
 ## Demo video
@@ -203,6 +213,7 @@ Demo video (2 minutes): _link to be added before submission_. Script: [docs/demo
 | Judge queries in the docs return the recorded output | `tests/integration/test_judge_queries.py` |
 | The UI workflow, including a lockfile import, works end to end on the demo store | `frontend/e2e/smoke.spec.ts` |
 | Upload limits, traversal checks, CORS, error hygiene | `tests/unit/test_security.py` |
+| Cargo.lock, uv.lock, poetry.lock parsing; shared exposure; comparison | `tests/unit/test_toml_locks.py`, `tests/integration/test_overlap_api.py` |
 
 ## Documentation
 

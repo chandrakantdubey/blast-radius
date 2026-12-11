@@ -30,7 +30,7 @@ answer them locally without standing up infrastructure.
 
 ### What it does
 
-- Imports npm `package-lock.json` (v2/v3) and pinned `requirements.txt` as services, and OSV
+- Imports npm `package-lock.json` (v2/v3), pinned `requirements.txt`, `uv.lock`, `poetry.lock` and `Cargo.lock` as services, and OSV
   advisories with their affected ranges, matched to installed versions by a SemVer / PEP 440
   evaluator.
 - For an advisory or a package: every exposed service, its shortest dependency path, and up to 20
@@ -38,6 +38,8 @@ answer them locally without standing up infrastructure.
 - For a service: its exposures ordered by severity, then path length.
 - A greedy fix plan across services: each step names the upgrade or pin, the services and paths it
   removes, and the advisories it clears, with an honest disclaimer.
+- Shared exposure: advisories ordered by how many services they reach, with the affected version in each.
+- Compare two services: shared and unique package versions and their Jaccard similarity.
 - Full-text search over advisories and packages.
 - Import your own lockfile from the UI or the API; it joins the same graph immediately.
 - A UI where the graph is the explanation: highlight a path, inspect any node's provenance, or
@@ -56,7 +58,7 @@ per task group and CI on every PR.
 The core answers are graph traversals: `shortestPath` from each service to each affected version,
 restricted to that service's own edges; bounded, cycle-safe variable-length paths; shared
 `PackageVersion` nodes that make cross-service exposure a single node; and a full-text index for
-search. Relate runs these in process from a 7.5 MB file that ships in the repository, opens
+search. Relate runs these in process from an 8.2 MB file that ships in the repository, opens
 read-only for the demo, and survives `kill -9`. Judges get the whole graph with the clone.
 
 ### Challenges
@@ -70,8 +72,8 @@ read-only for the demo, and survives `kill -9`. Judges get the whole graph with 
 
 ### Accomplishments
 
-- Real data end to end: 5 public lockfiles and 812 OSV records, reproducible offline.
-- 325 backend tests on the real engine, Vitest, and a Playwright run of the judge workflow in CI.
+- Real data end to end: 6 public lockfiles in three ecosystems and 934 OSV records, reproducible offline.
+- 348 backend tests on the real engine, including property tests; Vitest;, and a Playwright run of the judge workflow in CI.
 
 ### What we learned
 
@@ -80,7 +82,7 @@ the docs record which facts came from which experiment.
 
 ### What's next
 
-Cargo, uv and poetry lockfiles; parent-upgrade suggestions from registry metadata; comparing two services' dependency overlap.
+Yarn and pnpm lockfiles; parent-upgrade suggestions from registry metadata; reachability analysis of vulnerable code.
 
 ### Built with
 

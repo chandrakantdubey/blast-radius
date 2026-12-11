@@ -108,7 +108,7 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
   - [ ]* 3.3 Write property test for npm parsing
     - **Property 1: npm lockfile parsing is faithful**
     - **Validates: Requirements 1.1, 1.3, 1.9**
-  - [ ]* 3.4 Write property test for requirements.txt round trip
+  - [x]* 3.4 Write property test for requirements.txt round trip
     - **Property 2: requirements.txt render-parse round trip**
     - **Validates: Requirements 1.2, 1.3**
   - [x] 3.5 Implement `import_lockfile` in `db/repo.py`, `db/cypher.py`, and `ingest/pipeline.py`
@@ -162,7 +162,7 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
     - `OsvRange`, `Event`, `Verdict`, `evaluate`, and `lowest_fixed_outside` following the interval algorithm in the design (event sort with `introduced` before `last_affected` before `fixed` at equal versions, `introduced: "0"` lowest, unbounded last interval, explicit `versions` list compared by parsed value, `UNMATCHED` for unparseable versions, skipped ranges with unparseable boundaries).
     - Verify: `uv run pytest tests/unit -q` passes for hand cases from three real OSV records.
     - _Requirements: 4.4, 4.5, 4.8, 9.2_
-  - [ ]* 6.4 Write property test for SemVer evaluation against an oracle
+  - [x]* 6.4 Write property test for SemVer evaluation against an oracle
     - **Property 6: SemVer range evaluation agrees with an independent oracle**
     - **Validates: Requirements 4.4, 4.8, 5.1**
   - [ ]* 6.5 Write property test for PEP 440 evaluation against an oracle
@@ -277,13 +277,13 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
   - [ ]* 9.4 Write property test for the target version
     - **Property 15: Target version is the lowest fixed version outside every claimed range**
     - **Validates: Requirements 9.2**
-  - [ ]* 9.5 Write property test for plan accounting
+  - [x]* 9.5 Write property test for plan accounting
     - **Property 16: Plan accounting**
     - **Validates: Requirements 9.4, 9.5**
-  - [ ]* 9.6 Write property test that the plan clears what it claims
+  - [x]* 9.6 Write property test that the plan clears what it claims
     - **Property 17: Fix plan clears the advisories it claims**
     - **Validates: Requirements 9.1, 9.2, 9.3, 9.4**
-  - [ ]* 9.7 Write property test for determinism
+  - [x]* 9.7 Write property test for determinism
     - **Property 18: Fix plan output is deterministic**
     - **Validates: Requirements 9.7**
   - [ ]* 9.8 Write property test for single-service plans
@@ -373,7 +373,7 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
     - JSON log lines with timestamp, level, event name, and request id (middleware assigns the id), a control-character stripper for every user-supplied logged value, and handlers that never include stack traces, file content, or absolute paths outside the data directory in responses.
     - Verify: a test captures one log line and parses it as JSON with the four fields; an error response body contains none of `Traceback`, `File "`, or the upload body.
     - _Requirements: 18.4, 18.5, 18.6_
-  - [ ]* 13.3 Write property test for service name validation
+  - [x]* 13.3 Write property test for service name validation
     - **Property 23: Service name validation accepts exactly the specified pattern**
     - **Validates: Requirements 17.4**
   - [x]* 13.4 Write property test for path traversal
@@ -516,3 +516,16 @@ P1 and P2 requirements (2, 3, 5, 10, 12, 16, 17, 20) are not scheduled in the 16
   ]
 }
 ```
+
+## Post-P0 work (after task 16)
+
+- [x] 17. Implement the P1/P2 requirements
+  - [x] 17.1 Cargo.lock, uv.lock and poetry.lock parsers in `ingest/toml_locks.py`, wired into the pipeline, upload route and UI
+    - _Requirements: 2.1, 2.2, 2.3, 3.1, 3.2_
+  - [x] 17.2 crates.io advisories: zola v0.12.0 seed, `fetch_osv.py --only crates.io` keeps existing records, store rebuilt
+    - _Requirements: 5.1, 5.2_
+  - [x] 17.3 `GET /api/shared-exposure` and the Shared exposure view
+    - _Requirements: 10.1, 10.2, 10.3, 10.4_
+  - [x] 17.4 `GET /api/compare` and the Compare services view
+    - _Requirements: 12.1, 12.2, 12.3_
+  - [x] 17.5 Property tests for Properties 2, 6, 16, 17, 18, 23

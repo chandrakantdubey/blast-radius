@@ -1,7 +1,7 @@
 # Judge queries
 
 Three Cypher queries to run against the demo store `data/demo.rl` with the
-[Relate](https://relate.dev) CLI. Always pass `--read-only` and work on a copy
+[Relate](https://relatedb.ai) CLI. Always pass `--read-only` and work on a copy
 if the backend is running (`cp -r data/demo.rl /tmp/demo.rl`, then use
 `-d /tmp/demo.rl`). `relate info -d data/demo.rl` also works while the backend
 is running, because it reads store metadata without opening the database.
@@ -18,7 +18,6 @@ the hop count of the shortest dependency path.
 ```bash
 relate query -d data/demo.rl --read-only --markdown --param id=GHSA-c6wh-w8c3-cv3g 'MATCH (a:Advisory {id:$id})-[:AFFECTS]->(v:PackageVersion) MATCH (s:Service) MATCH p = shortestPath((s)-[:USES_VERSION|DEPENDS_ON*1..13]->(v)) RETURN s.name AS service, v.key AS version, length(p) AS hops ORDER BY hops, service LIMIT 5'
 ```
-
 ```text
 | service           | version           | hops |
 |-------------------|-------------------|------|
@@ -34,7 +33,6 @@ relate query -d data/demo.rl --read-only --markdown --param id=GHSA-c6wh-w8c3-cv
 ```bash
 relate query -d data/demo.rl --read-only --markdown 'MATCH (s:Service)-[:USES_VERSION|DEPENDS_ON*1..13]->(:PackageVersion)-[:RESOLVES_TO]->(p:Package) RETURN p.key AS package, count(DISTINCT s) AS services ORDER BY services DESC, package LIMIT 5'
 ```
-
 ```text
 | package           | services |
 |-------------------|----------|
@@ -50,15 +48,14 @@ relate query -d data/demo.rl --read-only --markdown 'MATCH (s:Service)-[:USES_VE
 ```bash
 relate query -d data/demo.rl --read-only --markdown 'MATCH (a:Advisory) RETURN a.severity AS severity, count(*) AS advisories ORDER BY advisories DESC'
 ```
-
 ```text
 | severity   | advisories |
 |------------|------------|
-| "HIGH"     | 315        |
-| "MEDIUM"   | 209        |
-| "UNKNOWN"  | 199        |
-| "LOW"      | 48         |
-| "CRITICAL" | 41         |
+| "HIGH"     | 326        |
+| "UNKNOWN"  | 275        |
+| "MEDIUM"   | 233        |
+| "LOW"      | 57         |
+| "CRITICAL" | 43         |
 ```
 
 ## Store metadata

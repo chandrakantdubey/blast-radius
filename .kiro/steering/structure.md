@@ -11,7 +11,7 @@ backend/
     __main__.py  config.py  logging_setup.py  errors.py  app.py
     api/        # deps, models, routes_* (health, services, advisories, packages, fixplan, search, shared, compare)
     db/         # worker.py, repo.py, cypher.py, schema.py, dump.py
-    ingest/     # npm_lock, pip_requirements, cargo_lock (P1), poetry_uv_lock (P2), osv, matcher, pipeline, models
+    ingest/     # npm_lock, pip_requirements, toml_locks (Cargo, uv, poetry), osv, matcher, pipeline, models
     versions/   # semver.py, pep440.py, ranges.py
     fixplan.py  # pure greedy planner
     services/   # exposure.py, search.py

@@ -1,14 +1,17 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "../api/client";
+import { api, type LockFormat } from "../api/client";
 import type { ImportResult } from "../api/types";
 import { ErrorView } from "./StateViews";
 
 const NAME = /^[A-Za-z0-9._-]{1,64}$/;
 const MAX_BYTES = 5 * 1024 * 1024;
 
-export function guessFormat(fileName: string): "npm" | "pip" | null {
+export function guessFormat(fileName: string): LockFormat | null {
   const f = fileName.toLowerCase();
+  if (f.endsWith("cargo.lock")) return "cargo";
+  if (f.endsWith("uv.lock")) return "uv";
+  if (f.endsWith("poetry.lock")) return "poetry";
   if (f.endsWith(".json")) return "npm";
   if (f.endsWith(".txt")) return "pip";
   return null;
@@ -18,7 +21,7 @@ export function ImportForm({ readOnly, onImported }: { readOnly: boolean; onImpo
   const qc = useQueryClient();
   const [name, setName] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [format, setFormat] = useState<"npm" | "pip">("npm");
+  const [format, setFormat] = useState<LockFormat>("npm");
   const [localError, setLocalError] = useState<string | null>(null);
 
   const mutation = useMutation({
@@ -63,7 +66,7 @@ export function ImportForm({ readOnly, onImported }: { readOnly: boolean; onImpo
         Lockfile
         <input
           type="file"
-          accept=".json,.txt"
+          accept=".json,.txt,.lock"
           onChange={(e) => {
             const f = e.target.files?.[0] ?? null;
             setFile(f);
@@ -74,9 +77,12 @@ export function ImportForm({ readOnly, onImported }: { readOnly: boolean; onImpo
       </label>
       <label>
         Format
-        <select value={format} onChange={(e) => setFormat(e.target.value as "npm" | "pip")}>
+        <select value={format} onChange={(e) => setFormat(e.target.value as LockFormat)}>
           <option value="npm">npm package-lock.json (v2/v3)</option>
           <option value="pip">pinned requirements.txt</option>
+          <option value="uv">uv.lock</option>
+          <option value="poetry">poetry.lock</option>
+          <option value="cargo">Cargo.lock</option>
         </select>
       </label>
       <button type="submit" className="primary" disabled={mutation.isPending}>

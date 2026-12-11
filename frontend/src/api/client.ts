@@ -2,6 +2,7 @@ import type {
   AdvisoryExposureResponse,
   AdvisorySummary,
   ApiErrorBody,
+  ComparisonResponse,
   FixPlanResponse,
   HealthResponse,
   ImportResult,
@@ -9,8 +10,11 @@ import type {
   SearchResponse,
   ServiceExposureResponse,
   ServiceInfo,
+  SharedExposureResponse,
   StatsResponse,
 } from "./types";
+
+export type LockFormat = "npm" | "pip" | "cargo" | "uv" | "poetry";
 
 export class ApiError extends Error {
   readonly code: string;
@@ -57,7 +61,10 @@ export const api = {
   packageExposure: (ecosystem: string, name: string) =>
     get<PackageExposureResponse>(`/api/packages/${enc(ecosystem)}/${name.split("/").map(enc).join("/")}/exposure`),
   search: (q: string) => get<SearchResponse>(`/api/search?q=${enc(q)}&limit=20`),
-  importLockfile: (service: string, format: "npm" | "pip", fileName: string, body: ArrayBuffer) =>
+  sharedExposure: (minServices: number) =>
+    get<SharedExposureResponse>(`/api/shared-exposure?min_services=${minServices}&limit=200`),
+  compare: (a: string, b: string) => get<ComparisonResponse>(`/api/compare?a=${enc(a)}&b=${enc(b)}`),
+  importLockfile: (service: string, format: LockFormat, fileName: string, body: ArrayBuffer) =>
     get<ImportResult>(`/api/services/${enc(service)}/lockfile?format=${format}&filename=${enc(fileName)}`, {
       method: "POST",
       headers: { "Content-Type": "application/octet-stream" },
