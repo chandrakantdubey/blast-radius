@@ -23,6 +23,14 @@ export function ErrorView({ error, onRetry }: { error: unknown; onRetry?: () => 
       <span>
         {message} <code>{code}</code>
       </span>
+      {error instanceof ApiError &&
+        error.details.map((d, i) => (
+          <span key={i} className="small">
+            {Object.entries(d)
+              .map(([k, v]) => `${k}: ${v}`)
+              .join(" · ")}
+          </span>
+        ))}
       {onRetry && (
         <button type="button" onClick={onRetry}>
           Retry

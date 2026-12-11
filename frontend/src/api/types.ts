@@ -147,3 +147,14 @@ export interface HealthResponse {
   store: string;
   read_only: boolean;
 }
+
+export interface ImportResult {
+  service: string;
+  sha256: string;
+  unchanged: boolean;
+  package_versions: number;
+  package_versions_created: number;
+  direct_dependencies: number;
+  advisory_matches: number;
+  unmatched: Record<string, string>[];
+}
