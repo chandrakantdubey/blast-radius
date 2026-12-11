@@ -27,8 +27,8 @@ CI runs backend, frontend, e2e and secret scan on every push and pull request.
 
 ## Remaining (needs the author)
 
-- Optional: upload the demo video (release asset of v1.3.0) to YouTube for in-browser playback and
-  use that link on Devpost.
+- Done: video on YouTube (https://www.youtube.com/watch?v=1A-RNhI3bAE); submitted on Devpost
+  (https://devpost.com/software/blast-radius-on-relate).
 - Submit on Devpost before 2026-12-12 07:30 IST using [submission.md](submission.md).
 
 ## Not done
