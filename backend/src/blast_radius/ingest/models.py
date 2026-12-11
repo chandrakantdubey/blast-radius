@@ -66,3 +66,23 @@ class ImportResult:
     direct_dependencies: int
     advisory_matches: int = 0
     unmatched: tuple[dict[str, str], ...] = ()
+
+
+@dataclass(frozen=True)
+class AdvisoryMeta:
+    """Provenance of one OSV file (Requirement 4.2)."""
+
+    file_name: str
+    sha256: str
+    imported_at: str
+
+
+@dataclass(frozen=True)
+class AdvisoryImportResult:
+    """Outcome of one advisory import: matched PackageVersions and unmatched ones with reasons."""
+
+    id: str
+    packages: int
+    matched: int
+    unmatched: tuple[dict[str, str], ...] = ()
+    git_ranges_ignored: int = 0
