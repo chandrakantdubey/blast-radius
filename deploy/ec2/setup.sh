@@ -23,7 +23,8 @@ fi
 
 echo "==> service user and uv"
 id blastradius >/dev/null 2>&1 || sudo useradd --system --home "$ROOT" --shell /usr/sbin/nologin blastradius
-sudo mkdir -p "$ROOT" && sudo chown "$USER":"$USER" "$ROOT"
+# Take ownership back for the update; ownership is handed to the service group again below.
+sudo mkdir -p "$ROOT" && sudo chown -R "$USER":"$USER" "$ROOT"
 if [ ! -x "$ROOT/bin/uv" ]; then
   curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$ROOT/bin" UV_NO_MODIFY_PATH=1 sh >/dev/null
 fi
