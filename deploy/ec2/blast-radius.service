@@ -1,0 +1,34 @@
+[Unit]
+Description=Blast Radius (FastAPI + embedded Relate store, read-only demo)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=blastradius
+Group=blastradius
+WorkingDirectory=/opt/blast-radius/app/backend
+Environment=BR_LOG_LEVEL=INFO
+Environment=BR_STATIC_DIR=/opt/blast-radius/app/frontend/dist
+ExecStart=/opt/blast-radius/app/backend/.venv/bin/python -m blast_radius serve --store /opt/blast-radius/app/data/demo.rl --read-only --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=3
+MemoryMax=600M
+
+# Hardening: the process only needs to read its own files and listen on loopback.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadOnlyPaths=/opt/blast-radius
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
