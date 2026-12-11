@@ -1,0 +1,58 @@
+import type {
+  AdvisoryExposureResponse,
+  AdvisorySummary,
+  ApiErrorBody,
+  FixPlanResponse,
+  HealthResponse,
+  PackageExposureResponse,
+  SearchResponse,
+  ServiceExposureResponse,
+  ServiceInfo,
+  StatsResponse,
+} from "./types";
+
+export class ApiError extends Error {
+  readonly code: string;
+  readonly status: number;
+  constructor(status: number, body: ApiErrorBody) {
+    super(body.message);
+    this.code = body.code;
+    this.status = status;
+  }
+}
+
+async function get<T>(path: string): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, { headers: { Accept: "application/json" } });
+  } catch {
+    throw new ApiError(0, { code: "network_error", message: "The API is not reachable.", details: [] });
+  }
+  if (!res.ok) {
+    let body: ApiErrorBody = { code: `http_${res.status}`, message: res.statusText, details: [] };
+    try {
+      const parsed = (await res.json()) as { error?: ApiErrorBody };
+      if (parsed.error) body = parsed.error;
+    } catch {
+      // Non-JSON error body: keep the HTTP status.
+    }
+    throw new ApiError(res.status, body);
+  }
+  return (await res.json()) as T;
+}
+
+const enc = encodeURIComponent;
+
+export const api = {
+  health: () => get<HealthResponse>("/api/health"),
+  stats: () => get<StatsResponse>("/api/stats"),
+  services: () => get<ServiceInfo[]>("/api/services"),
+  serviceExposures: (name: string) => get<ServiceExposureResponse>(`/api/services/${enc(name)}/exposures`),
+  advisories: (limit = 200) => get<AdvisorySummary[]>(`/api/advisories?exposed_only=true&limit=${limit}`),
+  advisoryExposure: (id: string, paths: "shortest" | "all" = "all") =>
+    get<AdvisoryExposureResponse>(`/api/advisories/${enc(id)}/exposure?paths=${paths}&max_paths_per_service=5`),
+  packageExposure: (ecosystem: string, name: string) =>
+    get<PackageExposureResponse>(`/api/packages/${enc(ecosystem)}/${name.split("/").map(enc).join("/")}/exposure`),
+  search: (q: string) => get<SearchResponse>(`/api/search?q=${enc(q)}&limit=20`),
+  fixPlan: (service?: string) => get<FixPlanResponse>(service ? `/api/fix-plan?service=${enc(service)}` : "/api/fix-plan"),
+};
