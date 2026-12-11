@@ -46,6 +46,9 @@ test("import a requirements.txt through the UI", async ({ page }) => {
   });
   await page.getByRole("button", { name: "Import" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Imported e2e-import" })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Services" }).getByRole("button", { name: /e2e-import/ })).toBeVisible();
-  await expect(page.locator("table tbody tr").first()).toBeVisible();
+  await expect(page.getByRole("list", { name: "Services" }).getByRole("button", { name: /e2e-import/ })).toBeVisible({
+    timeout: 30_000,
+  });
+  // After an import every query refetches through the single DB thread; CI runners are slower.
+  await expect(page.locator("table tbody tr").first()).toBeVisible({ timeout: 30_000 });
 });
