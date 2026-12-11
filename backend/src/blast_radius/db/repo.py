@@ -10,15 +10,21 @@ from dataclasses import dataclass, field
 from typing import Any, TypeVar
 
 from blast_radius.db.cypher import (
+    ADVISORIES_FOR_PACKAGES,
     COUNT_NODES,
     COUNT_RELATIONSHIPS,
+    DELETE_ADVISORY_AFFECTS,
     DELETE_DEPENDS_ON,
     DELETE_ORPHAN_PVS,
     DELETE_USES_VERSION,
     EXISTING_PV_KEYS,
     EXPOSURE_FOR_ADVISORY,
+    INSTALLED_VERSIONS,
+    LINK_AFFECTED_VERSIONS,
     RESET_STORE,
     SERVICE_PROVENANCE,
+    UPSERT_ADVISORY,
+    UPSERT_ADVISORY_PACKAGES,
     UPSERT_DIRECT,
     UPSERT_EDGES,
     UPSERT_GATE_ADVISORY,
@@ -28,7 +34,16 @@ from blast_radius.db.cypher import (
 from blast_radius.db.dump import canonical_dump
 from blast_radius.db.schema import ensure_schema
 from blast_radius.db.worker import DbWorker
-from blast_radius.ingest.models import ImportMeta, ImportResult, ParsedLockfile
+from blast_radius.ingest.matcher import match_versions, ranges_from_json, ranges_to_json
+from blast_radius.ingest.models import (
+    AdvisoryImportResult,
+    AdvisoryMeta,
+    ImportMeta,
+    ImportResult,
+    ParsedLockfile,
+)
+from blast_radius.ingest.osv import OsvAdvisory
+from blast_radius.versions.ranges import AdvisoryRule
 
 BATCH_SIZE = 500
 
@@ -49,6 +64,35 @@ class StoreCounts:
     @property
     def total_relationships(self) -> int:
         return sum(self.relationships.values())
+
+
+def _match_lockfile_versions(
+    cur: Any, versions_by_pkey: dict[str, list[str]]
+) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    """Q-I7: evaluate stored advisories against a lockfile's versions (import-order independent).
+
+    Returns (link rows for Q-I8b, unmatched reports with reasons).
+    """
+    pkeys = sorted(versions_by_pkey)
+    link_rows: list[dict[str, str]] = []
+    unmatched: list[dict[str, str]] = []
+    for i in range(0, len(pkeys), BATCH_SIZE):
+        cur.execute(ADVISORIES_FOR_PACKAGES, {"pkeys": pkeys[i : i + BATCH_SIZE]})
+        for row in cur.fetchall():
+            rule = AdvisoryRule(
+                ranges=ranges_from_json(row["ranges"]), versions=tuple(row["versions"] or ())
+            )
+            outcome = match_versions(row["eco"], rule, versions_by_pkey[row["pkey"]])
+            link_rows.extend(
+                {"id": row["id"], "vkey": f"{row['pkey']}@{v}"} for v in outcome.matched
+            )
+            unmatched.extend(
+                {"advisory": row["id"], "package": row["pkey"], "version": v, "reason": why}
+                for v, why in outcome.unmatched
+            )
+    link_rows.sort(key=lambda r: (r["id"], r["vkey"]))
+    unmatched.sort(key=lambda r: (r["advisory"], r["package"], r["version"]))
+    return link_rows, unmatched
 
 
 class Repository:
@@ -167,6 +211,12 @@ class Repository:
             for batch in batches(edge_rows):
                 cur.execute(UPSERT_EDGES, {"svc": svc, "rows": batch})
             cur.execute(DELETE_ORPHAN_PVS)
+            versions_by_pkey: dict[str, list[str]] = {}
+            for r in pv_rows:
+                versions_by_pkey.setdefault(r["pkey"], []).append(r["ver"])
+            link_rows, unmatched = _match_lockfile_versions(cur, versions_by_pkey)
+            for batch in batches(link_rows):
+                cur.execute(LINK_AFFECTED_VERSIONS, {"rows": batch})
             return ImportResult(
                 service=svc,
                 sha256=meta.sha256,
@@ -174,6 +224,63 @@ class Repository:
                 package_versions=len(pv_rows),
                 package_versions_created=created,
                 direct_dependencies=len(direct_rows),
+                advisory_matches=len(link_rows),
+                unmatched=tuple(unmatched),
+            )
+
+        return await self.run(job, write=True)
+
+    async def import_advisory(self, adv: OsvAdvisory, meta: AdvisoryMeta) -> AdvisoryImportResult:
+        """Upsert one Advisory and match it to installed versions in one transaction.
+
+        Stale ``AFFECTS`` edges are dropped first so a changed record is re-matched from
+        scratch (Requirements 4.2, 4.3, 4.6, 4.8, 4.9).
+        """
+        pkg_rows = [
+            {
+                "pkey": f"{a.ecosystem}:{a.name}", "eco": a.ecosystem, "name": a.name,
+                "ranges": ranges_to_json(a.ranges), "versions": list(a.versions),
+                "fixed": list(a.fixed),
+            }
+            for a in adv.affected
+        ]
+
+        def job(conn: Any) -> AdvisoryImportResult:
+            cur = conn.cursor()
+            cur.execute(
+                UPSERT_ADVISORY,
+                {
+                    "id": adv.id, "summary": adv.summary, "severity": adv.severity,
+                    "published": adv.published, "modified": adv.modified,
+                    "aliases": list(adv.aliases), "file": meta.file_name,
+                    "sha": meta.sha256, "ts": meta.imported_at,
+                },
+            )
+            cur.execute(DELETE_ADVISORY_AFFECTS, {"id": adv.id})
+            cur.execute(UPSERT_ADVISORY_PACKAGES, {"id": adv.id, "rows": pkg_rows})
+            link_rows: list[dict[str, str]] = []
+            unmatched: list[dict[str, str]] = []
+            for a, row in zip(adv.affected, pkg_rows, strict=True):
+                cur.execute(INSTALLED_VERSIONS, {"pkey": row["pkey"]})
+                installed = [r["version"] for r in cur.fetchall()]
+                outcome = match_versions(
+                    a.ecosystem, AdvisoryRule(ranges=a.ranges, versions=a.versions), installed
+                )
+                link_rows.extend(
+                    {"id": adv.id, "vkey": f"{row['pkey']}@{v}"} for v in outcome.matched
+                )
+                unmatched.extend(
+                    {"advisory": adv.id, "package": row["pkey"], "version": v, "reason": why}
+                    for v, why in outcome.unmatched
+                )
+            for i in range(0, len(link_rows), BATCH_SIZE):
+                cur.execute(LINK_AFFECTED_VERSIONS, {"rows": link_rows[i : i + BATCH_SIZE]})
+            return AdvisoryImportResult(
+                id=adv.id,
+                packages=len(pkg_rows),
+                matched=len(link_rows),
+                unmatched=tuple(unmatched),
+                git_ranges_ignored=adv.git_ranges_ignored,
             )
 
         return await self.run(job, write=True)

@@ -92,6 +92,35 @@ DELETE_ORPHAN_PVS = (  # Q-I6
     "MATCH (v:PackageVersion) WHERE NOT (v)<-[:USES_VERSION|DEPENDS_ON]-() DETACH DELETE v"
 )
 
+# --- Advisory import and matching (Q-I7, Q-I8) ---
+ADVISORIES_FOR_PACKAGES = (  # Q-I7
+    "UNWIND $pkeys AS k "
+    "MATCH (a:Advisory)-[e:AFFECTS]->(p:Package {key:k}) "
+    "RETURN a.id AS id, p.key AS pkey, p.ecosystem AS eco, p.name AS name, "
+    "e.ranges AS ranges, e.versions AS versions"
+)
+UPSERT_ADVISORY = (  # Q-I8.1
+    "MERGE (a:Advisory {id:$id}) "
+    "SET a.summary=$summary, a.severity=$severity, a.published=$published, "
+    "a.modified=$modified, a.aliases=$aliases, a.source_file=$file, a.sha256=$sha, "
+    "a.imported_at=$ts"
+)
+DELETE_ADVISORY_AFFECTS = "MATCH (a:Advisory {id:$id})-[r:AFFECTS]->() DELETE r"  # Q-I8.2
+UPSERT_ADVISORY_PACKAGES = (  # Q-I8.3
+    "UNWIND $rows AS r "
+    "MATCH (a:Advisory {id:$id}) "
+    "MERGE (p:Package {key:r.pkey}) SET p.ecosystem=r.eco, p.name=r.name "
+    "MERGE (a)-[e:AFFECTS]->(p) SET e.ranges=r.ranges, e.versions=r.versions, e.fixed=r.fixed"
+)
+INSTALLED_VERSIONS = (  # Q-I8a
+    "MATCH (p:Package {key:$pkey})<-[:RESOLVES_TO]-(v:PackageVersion) RETURN v.version AS version"
+)
+LINK_AFFECTED_VERSIONS = (  # Q-I8b, one advisory per row so lockfile import can batch
+    "UNWIND $rows AS r "
+    "MATCH (a:Advisory {id:r.id}), (v:PackageVersion {key:r.vkey}) "
+    "MERGE (a)-[:AFFECTS]->(v)"
+)
+
 # --- Benchmark gate helper (test advisory, not part of the product import path) ---
 UPSERT_GATE_ADVISORY = (
     "MERGE (a:Advisory {id:$id}) SET a.summary=$summary, a.severity='UNKNOWN' "
